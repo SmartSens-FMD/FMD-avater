@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" role="img" aria-labelledby="title desc">
+<title id="title">FMD-Avatar</title>
+<desc id="desc">Streaming audio-driven video generation. An audio waveform passes through a sequence of video frames.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="0.2"><stop stop-color="#081724"/><stop offset="1" stop-color="#153453"/></linearGradient>
+  <linearGradient id="wave"><stop stop-color="#60ede2"/><stop offset="1" stop-color="#8eb4ff"/></linearGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#a2cdfc" opacity=".2"/></pattern>
+</defs>
+<rect width="1120" height="260" rx="22" fill="url(#bg)"/>
+<rect x="552" y="16" width="544" height="228" fill="url(#dots)"/>
+<g font-family="Verdana, sans-serif">
+  <text x="55" y="68" fill="#72f3da" letter-spacing="3.5" font-size="15" font-weight="bold">AUDIO TO VIDEO</text>
+  <text x="50" y="148" font-size="74" font-weight="bold" letter-spacing="-3" fill="#f4f9ff">FMD-Avatar</text>
+  <text x="55" y="202" font-size="22" fill="#bfd6f0">Streaming avatar generation</text>
+</g>
+<rect x="725" y="66" width="104" height="128" rx="16" fill="#26527b" fill-opacity=".36" stroke="#a1cfff" stroke-width="2" stroke-opacity="0.25"/>
+<rect x="783" y="59" width="114" height="142" rx="16" fill="#26527b" fill-opacity=".36" stroke="#a1cfff" stroke-width="2" stroke-opacity="0.43"/>
+<rect x="841" y="52" width="124" height="156" rx="16" fill="#26527b" fill-opacity=".36" stroke="#a1cfff" stroke-width="2" stroke-opacity="0.61"/>
+<rect x="899" y="45" width="134" height="170" rx="16" fill="#26527b" fill-opacity=".36" stroke="#a1cfff" stroke-width="2" stroke-opacity="0.79"/>
+<g stroke="url(#wave)" stroke-width="4.8" stroke-linecap="round"><path d="M580 127.0v6.0 M587 126.9v6.2 M594 126.8v6.4 M601 126.0v8.0 M608 125.1v9.7 M615 122.0v16.1 M622 114.8v30.4 M629 114.2v31.5 M636 94.2v71.7 M643 98.7v62.7 M650 92.5v74.9 M657 86.3v87.4 M664 106.3v47.5 M671 96.7v66.6 M678 106.6v46.8 M685 100.7v58.6 M692 81.6v96.8 M699 91.9v76.2 M706 54.0v151.9 M713 70.8v118.4 M720 71.6v116.7 M727 64.1v131.7 M734 98.1v63.8 M741 89.1v81.8 M748 104.6v50.8 M755 106.8v46.4 M762 98.4v63.2 M769 108.6v42.8 M776 92.0v75.9 M783 98.3v63.4 M790 98.9v62.2 M797 88.7v82.7 M804 106.7v46.7 M811 96.8v66.4 M818 106.9v46.1 M825 111.6v36.8 M832 107.7v44.6 M839 116.3v27.5 M846 106.9v46.2 M853 106.5v47.0 M860 103.4v53.1 M867 82.9v94.3 M874 96.7v66.6 M881 71.6v116.8 M888 79.0v102.1 M895 87.8v84.4 M902 74.4v111.2 M909 102.3v55.5 M916 96.7v66.5 M923 108.1v43.9 M930 115.7v28.6 M937 112.7v34.6 M944 118.6v22.7 M951 111.2v37.6 M958 109.5v41.0 M965 110.9v38.2 M972 100.2v59.6 M979 112.5v35.1 M986 108.6v42.8 M993 114.6v30.7 M1000 120.9v18.2 M1007 121.4v17.2 M1014 125.4v9.3 M1021 125.9v8.2 "/></g>
+</svg>

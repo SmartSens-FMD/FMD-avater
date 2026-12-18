@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="422" viewBox="0 0 1120 422" role="img" aria-labelledby="title desc">
+  <title id="title">FMD-Avatar · Audio-to-video inference</title>
+  <desc id="desc">Speech, reference frames and motion text condition a four-step DiT. Clean visual history feeds subsequent blocks. A streaming decoder and the original audio produce H.264 and AAC fragments.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#437493"/>
+    </marker>
+    <marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#08766b"/>
+    </marker>
+    <style>
+      text{font-family:Arial,'Liberation Sans',sans-serif;fill:#112e48}
+      .label{font-size:16px;letter-spacing:1.6px;font-weight:700;fill:#476680}
+      .name{font-size:22px;font-weight:700}
+      .note{font-size:18px;fill:#456580}
+      .light{fill:#fff}
+      .mint{fill:#7df0dd}
+      .line{fill:none;stroke:#437493;stroke-width:2.5;stroke-linejoin:round;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1120" height="422" rx="22" fill="#f1f6fa"/>
+  <g class="label">
+    <text x="34" y="42" class="label">01  /  INPUT</text>
+    <text x="250" y="42" class="label">02  /  ENCODE</text>
+    <text x="500" y="42" class="label">03  /  GENERATE</text>
+    <text x="833" y="42" class="label">04  /  STREAM</text>
+  </g>
+  <g fill="#fff" stroke="#c4d5e1" stroke-width="1.5">
+    <rect x="30" y="72" width="180" height="72" rx="12"/>
+    <rect x="30" y="179" width="180" height="72" rx="12"/>
+    <rect x="30" y="286" width="180" height="72" rx="12"/>
+    <rect x="248" y="72" width="190" height="72" rx="12"/>
+    <rect x="248" y="179" width="190" height="72" rx="12"/>
+    <rect x="248" y="286" width="190" height="72" rx="12"/>
+    <rect x="830" y="72" width="260" height="139" rx="14"/>
+    <rect x="830" y="260" width="260" height="98" rx="14"/>
+  </g>
+  <rect x="498" y="72" width="274" height="173" rx="16" fill="#10304d"/>
+  <rect x="498" y="286" width="274" height="72" rx="12" fill="#d9f6ef" stroke="#7bc6b7" stroke-width="1.5"/>
+  <g class="line">
+    <path d="M210 108H245"/><path d="M210 215H245"/><path d="M210 322H245"/>
+    <path d="M438 108H495"/><path d="M438 215H462V161H495"/><path d="M438 322H478V215H495"/>
+    <path d="M772 143H827"/><path d="M960 211V257"/>
+    <path d="M120 358V391H960V361"/>
+  </g>
+  <g fill="none" stroke="#08766b" stroke-width="2.5" marker-end="url(#teal)">
+    <path d="M549 245V283"/><path d="M721 286V248"/>
+  </g>
+  <g text-anchor="middle">
+    <g class="name">
+      <text x="120" y="116">Reference</text><text x="120" y="223">Motion text</text><text x="120" y="330">Speech</text>
+      <text x="343" y="116">Wan VAE</text><text x="343" y="223">UMT5</text><text x="343" y="330">Wav2Vec2</text>
+      <text x="635" y="117" class="light" font-size="28">Four-step DiT</text>
+      <text x="635" y="330">Clean KV cache</text>
+      <text x="960" y="112">LightVAE / TAE</text>
+      <text x="960" y="299">H.264 + AAC</text>
+    </g>
+    <text x="635" y="152" class="mint" font-size="20">FP8 W8A8 linear layers</text>
+    <g fill="#72e8d7">
+      <rect x="537" y="179" width="42" height="29" rx="6" opacity=".38"/>
+      <rect x="588" y="179" width="42" height="29" rx="6" opacity=".56"/>
+      <rect x="639" y="179" width="42" height="29" rx="6" opacity=".78"/>
+      <rect x="690" y="179" width="42" height="29" rx="6"/>
+    </g>
+    <text x="635" y="272" class="note">BF16</text>
+    <g fill="#deebfb" stroke="#6291c8" stroke-width="1.5">
+      <rect x="878" y="131" width="34" height="23" rx="4"/><rect x="921" y="131" width="34" height="23" rx="4"/>
+      <rect x="964" y="131" width="34" height="23" rx="4"/><rect x="1007" y="131" width="34" height="23" rx="4"/>
+    </g>
+    <text x="960" y="186" class="note">Up to 8 frames per slice</text>
+    <text x="960" y="331" class="note">fMP4 · file or WebSocket</text>
+    <rect x="419" y="375" width="226" height="32" fill="#f1f6fa"/>
+    <text x="532" y="397" class="note">Original audio track</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/madebyollin/taehv",
+  "commit": "011dfc2112197741c540e0bdd5b7b67bcc930771",
+  "files": [
+    "taehv.py",
+    "LICENSE"
+  ]
+}

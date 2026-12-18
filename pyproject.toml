@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fmd-avatar"
+version = "0.1.0.dev0"
+description = "Streaming audio-driven avatar video inference"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch==2.8.0", "triton==3.4.0", "transformers==4.51.3", "safetensors>=0.8",
+  "numpy==1.26.4", "scipy>=1.13,<1.18", "av==13.1.0", "aiohttp>=3.10,<4",
+  "einops>=0.8", "pillow>=10", "ftfy>=6", "regex", "tqdm", "sentencepiece>=0.2",
+]
+
+[tool.setuptools.packages.find]
+include = ["fmd_avatar*"]
+
+[tool.setuptools.package-data]
+"fmd_avatar.vendor" = ["LICENSE"]
+"fmd_avatar.vendor.taehv" = ["LICENSE", "UPSTREAM.json"]
+
+[tool.ruff]
+line-length = 110
