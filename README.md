@@ -53,15 +53,15 @@ The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding
 
 ## Model
 
-Place the model files under `checkpoints/` in the repository root. Public download links for the FMD-Avatar weights are pending.
+Place the model files under `checkpoints/` in the repository root.
 
 <!-- SLOT:weights -->
-| Model | Path relative to `checkpoints/` |
-|---|---|
-| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` |
-| **TAEHV** · fine-tuned Wan2.2 Super decoder | `tae.pth` |
-| [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) · VAE + UMT5 | `Wan2.2-TI2V-5B/` |
-| Wav2Vec2 · XLSR-53 | `wav2vec2-large-xlsr-53-english/` |
+| Model | Path relative to `checkpoints/` | Download |
+|---|---|---|
+| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
+| **TAEHV** · fine-tuned Wan2.2 Super decoder | `tae.pth` | **Coming Soon** |
+| **Wan2.2-TI2V-5B** · VAE + UMT5 | `Wan2.2-TI2V-5B/` | [Hugging Face](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
+| **Wav2Vec2** · XLSR-53 English | `wav2vec2-large-xlsr-53-english/` | [Hugging Face](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english) |
 <!-- END:weights -->
 
 Keep the tokenizer and processor files in their respective model directories. No separate download is needed. To use a different root, set `AVATAR_MODELS`. See the [full file layout](docs/models.md).

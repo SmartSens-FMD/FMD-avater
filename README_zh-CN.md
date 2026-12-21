@@ -53,15 +53,15 @@
 
 ## 模型路径
 
-请将模型文件放在仓库根目录的 `checkpoints/` 下。FMD-Avatar 权重的公开下载链接待发布。
+请将模型文件放在仓库根目录的 `checkpoints/` 下。
 
 <!-- SLOT:weights -->
-| 模型 | 相对于 `checkpoints/` 的路径 |
-|---|---|
-| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` |
-| **TAEHV** · 团队微调的 Wan2.2 Super 解码器 | `tae.pth` |
-| [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) · VAE + UMT5 | `Wan2.2-TI2V-5B/` |
-| Wav2Vec2 · XLSR-53 | `wav2vec2-large-xlsr-53-english/` |
+| 模型 | 相对于 `checkpoints/` 的路径 | 下载 |
+|---|---|---|
+| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
+| **TAEHV** · 团队微调的 Wan2.2 Super 解码器 | `tae.pth` | **Coming Soon** |
+| **Wan2.2-TI2V-5B** · VAE + UMT5 | `Wan2.2-TI2V-5B/` | [Hugging Face](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
+| **Wav2Vec2** · XLSR-53 English | `wav2vec2-large-xlsr-53-english/` | [Hugging Face](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english) |
 <!-- END:weights -->
 
 分词器和处理器随对应模型一起准备，保留原目录结构即可，无需单独下载。可用 `AVATAR_MODELS` 指定其他模型根目录，详见[完整目录结构](docs/models.md)。
