@@ -53,8 +53,6 @@ The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding
 
 ## Model
 
-> **v0.1 LoRA characters** · `***` & `###` (provisional names)
-
 Place the model files under `checkpoints/` in the repository root.
 
 <!-- SLOT:weights -->
