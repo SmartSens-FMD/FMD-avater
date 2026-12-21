@@ -15,7 +15,7 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
-- **[2026-12-18]** Added the first inference code for [local MP4 generation](#2-local-inference) and [WebSocket streaming](#3-streaming-inference).
+- **[2026-12-21]** FMD-Avatar v0.1 released.
 
 ## Architecture
 
