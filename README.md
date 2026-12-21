@@ -15,7 +15,7 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
-- **[2026-12-21]** FMD-Avatar v0.1 released.
+- **[2026-12-21]** **FMD-Avatar v0.1** is here! This release generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
 ## Architecture
 
