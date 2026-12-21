@@ -19,7 +19,7 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
-- **[2026-12-21]** **FMD-Avatar v0.1** is here! This release generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
+- **[2026-12-21]** **FMD-Avatar v0.1** is here! This release includes only **two LoRA characters**, provisionally named **Mira** and **Kai**. FMD-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
 ## Architecture
 
@@ -52,6 +52,8 @@ The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding
 </table>
 
 ## Model
+
+> **v0.1 LoRA characters** · Mira & Kai (provisional names)
 
 Place the model files under `checkpoints/` in the repository root.
 
