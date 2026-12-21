@@ -17,7 +17,7 @@ Set environment variables before importing the engine. The presets configure bac
 | `A2V_TAE_BF16` | `0` | Use BF16 instead of FP32 for the TAE decoder |
 | `A2V_AUDIO_LEFT_FRAMES` | `36` | Wav2Vec2 left context in video frames at 24 fps |
 
-Use `A2V_LIGHTVAE_CHECKPOINT` or `A2V_TAE_CHECKPOINT` to override decoder paths. Use `CUDA_VISIBLE_DEVICES` to select the physical GPU before launch.
+Both GPU presets select LightVAE. The README examples override that choice with `A2V_DECODER=tae` for the fine-tuned TAEHV decoder. The two backends require different weights. Use `A2V_TAE_CHECKPOINT` (default `$AVATAR_MODELS/tae.pth`) or `A2V_LIGHTVAE_CHECKPOINT` (default `$AVATAR_MODELS/lightvae/decoder.safetensors`) to override the corresponding path. Use `CUDA_VISIBLE_DEVICES` to select the physical GPU before launch.
 
 ## Attention
 
@@ -29,6 +29,7 @@ Use `A2V_LIGHTVAE_CHECKPOINT` or `A2V_TAE_CHECKPOINT` to override decoder paths.
 ```bash
 source configs/h200.sh
 # Alternatively, use source configs/rtx5090.sh on the target device.
+export A2V_DECODER=tae
 ```
 
 ## W8A8 inference · 量化推理

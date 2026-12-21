@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="626" viewBox="0 0 1440 626" role="img" aria-labelledby="title desc">
   <title id="title">FMD-Avatar streaming inference</title>
-  <desc id="desc">Wan VAE, UMT5 and Wav2Vec2 encode a portrait, motion prompt and speech. The Wan2.2 5B diffusion transformer uses a sliding KV cache for visual history. Our fine-tuned LightVAE decodes video, which is muxed with the source audio into fragmented MP4.</desc>
+  <desc id="desc">Wan VAE, UMT5 and Wav2Vec2 encode a portrait, motion prompt and speech. The Wan2.2 5B diffusion transformer uses a sliding KV cache for visual history. Our fine-tuned TAEHV decoder produces video, which is muxed with the source audio into fragmented MP4.</desc>
   <defs>
     <linearGradient id="paper" x2=".8" y2="1">
       <stop stop-color="#f4f8ff"/><stop offset="1" stop-color="#edf5f9"/>
@@ -109,7 +109,7 @@
   <path class="link" d="M948 111H1012"/>
   <rect x="1017" y="37" width="391" height="148" rx="22" class="panel"/>
   <g text-anchor="middle">
-    <text x="1212" y="98" font-size="31" font-weight="bold">Fine-tuned LightVAE</text>
+    <text x="1212" y="98" font-size="31" font-weight="bold">Fine-tuned TAEHV</text>
     <text x="1212" y="139" class="label">Streaming decoder</text>
   </g>
   <path class="link" d="M1212 185V230"/>

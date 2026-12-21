@@ -3,7 +3,11 @@
 </p>
 
 <p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="README_zh-CN.md">简体中文</a></p>
-<p align="center"><a href="#latest-news">Latest News</a> &nbsp;·&nbsp; <a href="#architecture">Architecture</a> &nbsp;·&nbsp; <a href="#demos">Demos</a> &nbsp;·&nbsp; <a href="#model"><strong>Model</strong></a> &nbsp;·&nbsp; <a href="#quick-start"><strong>Quick Start</strong></a> &nbsp;·&nbsp; <a href="#performance">Performance</a> &nbsp;·&nbsp; <a href="#community">Community</a></p>
+<p align="center">
+  <a href="#demos"><img src="assets/nav-demos.svg" width="16" height="16" alt="" align="absmiddle">&nbsp;<strong>Demos</strong></a> &nbsp;·&nbsp;
+  <a href="#model"><img src="assets/nav-model.svg" width="16" height="16" alt="" align="absmiddle">&nbsp;<strong>Model</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start"><img src="assets/nav-quick-start.svg" width="16" height="16" alt="" align="absmiddle">&nbsp;<strong>Quick Start</strong></a>
+</p>
 
 **FMD-Avatar** generates **audio-driven, text-controllable avatars in real time on a single consumer GPU** such as the GeForce RTX 5090. Built on Wan2.2 5B, it uses a photo or short clip to set the character. Speech drives lip sync, while text prompts guide expressions and gestures.
 
@@ -23,7 +27,7 @@
   <img src="assets/architecture.svg" width="100%" alt="A reference, motion prompt and speech condition the Wan2.2 5B DiT. A KV cache carries visual history. The decoder output and original speech form a video stream.">
 </p>
 
-The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding KV cache to carry visual context across blocks. The [streaming engine](fmd_avatar/engine.py) decodes completed blocks with our fine-tuned **LightVAE** while the next block is being generated. It then combines the frames with the original speech.
+The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding KV cache to carry visual context across blocks. The [streaming engine](fmd_avatar/engine.py) decodes completed blocks with our fine-tuned **TAEHV** decoder while the next block is being generated. It then combines the frames with the original speech.
 
 ## Demos
 
@@ -55,7 +59,7 @@ Place the model files under `checkpoints/` in the repository root. Public downlo
 | Model | Path relative to `checkpoints/` |
 |---|---|
 | **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` |
-| **LightVAE** · fine-tuned by our team | `lightvae/decoder.safetensors` |
+| **TAEHV** · fine-tuned Wan2.2 Super decoder | `tae.pth` |
 | [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) · VAE + UMT5 | `Wan2.2-TI2V-5B/` |
 | Wav2Vec2 · XLSR-53 | `wav2vec2-large-xlsr-53-english/` |
 <!-- END:weights -->
@@ -88,6 +92,7 @@ Prepare the [model files](#model) and supply your own inputs. The output matches
 
 ```bash
 source configs/rtx5090.sh
+export A2V_DECODER=tae
 python -m fmd_avatar.infer \
   --reference inputs/portrait.png \
   --audio inputs/speech.wav \
@@ -104,6 +109,7 @@ To vary gestures across blocks, replace `--prompt "..."` with `--motion presente
 ```bash
 source .venv/bin/activate
 source configs/rtx5090.sh
+export A2V_DECODER=tae
 python -m fmd_avatar.server --reference inputs/portrait.png
 ```
 
@@ -150,6 +156,6 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 
 ## Acknowledgements
 
-We thank the teams behind [Wan2.2](https://github.com/Wan-Video/Wan2.2), SFG, [LightVAE](https://github.com/ModelTC/LightVAE), [wav2vec 2.0](https://arxiv.org/abs/2006.11477), [LongLive](https://github.com/NVlabs/LongLive), [DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio) and [TAEHV](https://github.com/madebyollin/taehv) for their research and open-source contributions.
+We thank the teams behind [Wan2.2](https://github.com/Wan-Video/Wan2.2), [Self Gradient Forcing (SGF)](https://github.com/zhuang2002/Self_Gradient_Forcing), [LightVAE](https://github.com/ModelTC/LightVAE), [wav2vec 2.0](https://arxiv.org/abs/2006.11477) and [TAEHV](https://github.com/madebyollin/taehv) for their research and open-source contributions.
 
-See [third-party notices](NOTICE.md) for component credits and license terms.
+[Third-party notices](NOTICE.md)

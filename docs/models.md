@@ -14,13 +14,12 @@ checkpoints/
 ├── wav2vec2-large-xlsr-53-english/
 │   ├── model.safetensors
 │   └── … processor and tokenizer files
-├── lightvae/decoder.safetensors
 └── tae.pth
 ```
 
 ## DiT checkpoint · 主模型
 
-Both the CLI and the streaming server load the same file. The [DiT loader](../fmd_avatar/models/dit.py) reads the quantized projections listed in the `fmd_avatar_fp8` metadata, their per-row scales and the remaining tensors. To override only the DiT path, set `AVATAR_A2V_CHECKPOINT` to the merged file.
+Both the CLI and the streaming server load the same file. The [DiT loader](../fmd_avatar/models/dit.py) reads the quantized projections, per-row scales and remaining tensors directly from this checkpoint. To override only the DiT path, set `AVATAR_A2V_CHECKPOINT` to the merged file.
 
 本地推理和流式服务共用同一个主模型，启动时直接读取量化权重与缩放因子。若主模型单独存放，可用以下环境变量指定文件路径。
 
@@ -32,9 +31,11 @@ export AVATAR_A2V_CHECKPOINT="/path/to/avatar-fp8.safetensors"
 
 - [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) supplies the VAE encoder, UMT5-XXL weights and tokenizer. Cached references skip the VAE encoder.
 - The Wav2Vec2 encoder expects a compatible XLSR-53 English CTC state dictionary with a 33-entry vocabulary and the matching local processor files.
-- Choose **one** decoder. The RTX 5090 preset uses the LightVAE decoder we fine-tuned for FMD-Avatar. Its checkpoint follows the Vidu-S3 layout with student and EMA tensors. The optional TAE path expects a Wan2.2 Super TAE checkpoint. See [configuration](acceleration.md) for file overrides.
+- The examples use our fine-tuned [TAEHV](https://github.com/madebyollin/taehv) decoder for Wan2.2 Super (`taew2_2_super`). Place the checkpoint at `checkpoints/tae.pth` or set `A2V_TAE_CHECKPOINT`. Set `A2V_DECODER=tae` **after** sourcing a GPU preset.
 
-RTX 5090 预设使用团队为 FMD-Avatar 微调的 LightVAE 解码器。分词器和处理器随对应模型一起准备，无需单独下载。使用参考缓存时可以跳过 Wan VAE 编码。请仅使用来源可信且获授权的模型文件。
+示例使用团队基于 TAEHV 的 Wan2.2 Super 版本微调的解码器。将权重放入 `checkpoints/tae.pth`，或通过 `A2V_TAE_CHECKPOINT` 指定文件路径。加载显卡预设后，再设置 `A2V_DECODER=tae`。
+
+分词器和处理器随对应模型一起准备，无需单独下载。使用参考缓存时可以跳过 Wan VAE 编码。请仅使用来源可信且获授权的模型文件。
 
 ## Cache a reference · 预处理参考素材
 
