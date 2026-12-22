@@ -135,7 +135,7 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 |---|---|
 | Denoising | 4 steps per block, followed by a clean KV cache update |
 | Visual history | 1 fixed block + 2 recent blocks, with the reference frame stored separately |
-| Block size | 24 frames for the first block from a still image, then 32 frames per block. A clip with visual history starts at 32 frames. |
+| Block size | Each block, including the first, contains 6 latent frames, corresponding to 24 video frames (1 second at 24 fps). |
 | Decoding | Up to 8 frames per slice at a playback rate of 24 fps |
 
 </details>
