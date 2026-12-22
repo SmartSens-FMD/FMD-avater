@@ -19,6 +19,7 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
+- **Coming soon** — We plan to open-source a version of FMD-Avatar that supports **real-time 720p inference on a single GPU**.
 - **[2026-12-21]** **FMD-Avatar v0.1** is here! This release includes only **two LoRA characters**, provisionally named `***` and `###`. FMD-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
 ## Architecture
@@ -143,8 +144,8 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 
 | GPU | Resolution (W × H) | Throughput (fps) | First fragment (ms) | Peak VRAM (GiB) |
 |---|---|---:|---:|---:|
-| [1 × RTX 5090](configs/rtx5090.sh) | 640 × 960 | — | — | — |
-| [1 × RTX 5090](configs/rtx5090.sh) | 960 × 640 | — | — | — |
+| [1 × RTX 5090](configs/rtx5090.sh) | 640 × 960 | 26.54 | 1004 | 17.01 |
+| [1 × RTX 5090](configs/rtx5090.sh) | 960 × 640 | 26.54 | 1004 | 17.01 |
 
 [Acceleration guide](docs/acceleration.md)
 
