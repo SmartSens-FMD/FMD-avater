@@ -149,7 +149,7 @@ python -m examples.stream \
 | RTX 5090 | 800 × 544 | 519 ms | 16.42 GiB | 40.04 |
 | RTX 5090 | 640 × 960 | 698 ms | 19.83 GiB | 25.45 |
 | RTX 5090 | 576 × 1024 | 674 ms | 19.11 GiB | 28.96 |
-| RTX PRO 6000D | 480 × 832 | 933 ms | 16.20 GiB | 31.43 |
+| RTX PRO 6000D | 480 × 832 | 613.6 ms | 16.20 GiB | 31.43 |
 
 [推理加速说明](docs/acceleration.md)
 
