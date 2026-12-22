@@ -36,8 +36,8 @@ Read and write concurrently. Append **all** binary messages in order, including 
 
 ## Timing
 
-With a still image the first block consumes one second of audio. With a prepared video prefix it consumes 32/24 seconds. Shorter utterances can begin after EOF. The decoder emits up to eight frames at a time, so an eight-frame fragment does not imply eight-frame input latency.
+For either an image or a video reference, each full V17 block consumes one second of audio and produces 24 frames. Shorter utterances can begin after EOF. The decoder emits up to eight frames at a time, so an eight-frame fragment does not imply eight-frame input latency.
 
 `first_audio_to_first_fragment_s` starts when the first input window is ready. Per-block `fps` covers DiT sampling and the clean KV update. It excludes voice feature extraction, decoding, encoding, transport and playback.
 
-首片统计从首个音频窗口就绪时开始。块级速度只统计 DiT 采样和 KV 提交，不能当作端到端帧率。
+图片和视频参考都按 1 秒语音生成一个完整块，每块 24 帧。首片统计从首个音频窗口就绪时开始。块级速度只统计 DiT 采样和 KV 提交，不能当作端到端帧率。

@@ -149,6 +149,7 @@ def _rms_rope_kernel(
     SIN,
     QOUT,
     KOUT,
+    RAW_K,
     C: tl.constexpr,
     L: tl.constexpr,
     HISTORY: tl.constexpr,
@@ -184,22 +185,22 @@ def _rms_rope_kernel(
         tl.store(QOUT + tok * C + col, rotated, mask)
     else:
         tl.store(KOUT + (HISTORY + tok) * C + col, rotated, mask)
+        tl.store(RAW_K + (HISTORY + tok) * C + col, norm, mask)
 
 
-def rms_rope(q, k, wq, wk, eps_q, eps_k, cos, sin, all_k):
+def rms_rope(q, k, wq, wk, eps_q, eps_k, cos, sin, rotated_k, raw_k):
     b, l, c = q.shape
-    out = torch.empty((b, l, 24, 128), device=q.device, dtype=torch.bfloat16)
     if os.getenv("A2V_TRITON_ROPE", "1") == "0":
 
-        def rotate(x, weight, eps):
-            x = torch.nn.functional.rms_norm(x.float(), (c,), weight.float(), eps)
-            pairs = x.bfloat16().float().reshape(b, l, 24, 64, 2)
-            re, im = pairs.unbind(-1)
-            co, si = cos.unsqueeze(2), sin.unsqueeze(2)
-            return torch.stack((re * co - im * si, im * co + re * si), dim=-1).flatten(-2).bfloat16()
+        def normalize(x, weight, eps):
+            y = torch.nn.functional.rms_norm(x.float(), (c,), weight.float(), eps)
+            return y.bfloat16().view(b, l, 24, 128)
 
-        all_k[:, -l:].copy_(rotate(k, wk, eps_k))
-        return rotate(q, wq, eps_q)
+        raw_k[:, -l:].copy_(normalize(k, wk, eps_k))
+        rotated_k[:, -l:].copy_(_torch_rotate(raw_k[:, -l:], cos, sin))
+        return _torch_rotate(normalize(q, wq, eps_q), cos, sin)
+
+    out = torch.empty((b, l, 24, 128), device=q.device, dtype=torch.bfloat16)
     _rms_rope_kernel[(l, 2)](
         q,
         k,
@@ -208,10 +209,11 @@ def rms_rope(q, k, wq, wk, eps_q, eps_k, cos, sin, all_k):
         cos,
         sin,
         out,
-        all_k,
+        rotated_k,
+        raw_k,
         c,
         l,
-        all_k.shape[1] - l,
+        raw_k.shape[1] - l,
         cos.stride(1),
         eps_q,
         eps_k,
@@ -223,64 +225,46 @@ def rms_rope(q, k, wq, wk, eps_q, eps_k, cos, sin, all_k):
 
 
 @triton.jit
-def _slide_rotate_k_kernel(
-    ALL_K, COS_T, SIN_T, DST, SRC, C: tl.constexpr, T_DIM: tl.constexpr, BLOCK: tl.constexpr
-):
+def _rotate_raw_k_kernel(RAW_K, ROT_K, COS, SIN, C: tl.constexpr, CS: tl.constexpr, BLOCK: tl.constexpr):
     tok = tl.program_id(0)
     col = tl.arange(0, BLOCK)
     mask = col < C
-    v = tl.load(ALL_K + (SRC + tok) * C + col, mask, 0).to(tl.float32)
-    head_col = col % 128
-    in_t = mask & (head_col < T_DIM)
+    v = tl.load(RAW_K + tok * C + col, mask, 0).to(tl.float32)
     partner = tl.gather(v, col ^ 1, axis=0)
-    pair = head_col // 2
-    cos = tl.load(COS_T + pair, in_t, 1.0).to(tl.float32)
-    sin = tl.load(SIN_T + pair, in_t, 0.0).to(tl.float32)
+    phase = (col % 128) // 2
+    cos = tl.load(COS + tok * CS + phase, mask, 0).to(tl.float32)
+    sin = tl.load(SIN + tok * CS + phase, mask, 0).to(tl.float32)
     rotated = tl.where(col % 2 == 0, v * cos - partner * sin, partner * sin + v * cos)
-    out = tl.where(head_col < T_DIM, rotated, v)
-    tl.store(ALL_K + (DST + tok) * C + col, out.to(tl.bfloat16), mask)
+    tl.store(ROT_K + tok * C + col, rotated.to(tl.bfloat16), mask)
 
 
-def slide_rotate_k_inplace(
-    all_k: torch.Tensor,
-    dst: int,
-    src: int,
-    count: int,
-    cos_t: torch.Tensor | None,
-    sin_t: torch.Tensor | None,
-    t_dim: int = 44,
-) -> None:
-    """Shift all_k[:, src:src+count] -> all_k[:, dst:dst+count] (dst < src) in-place with temporal RoPE delta."""
-    if count <= 0:
+def _torch_rotate(x, cos, sin):
+    re, im = x.float().unflatten(-1, (-1, 2)).unbind(-1)
+    co, si = cos.unsqueeze(2), sin.unsqueeze(2)
+    return torch.stack((re * co - im * si, im * co + re * si), dim=-1).flatten(-2).to(x.dtype)
+
+
+def rotate_raw_k(raw_k, rotated_k, rope):
+    """Apply the current compact positions to normalized keys without accumulating rotation error."""
+    if not raw_k.is_cuda or os.getenv("A2V_TRITON_ROPE", "1") == "0":
+        rotated_k.copy_(_torch_rotate(raw_k, rope.cos, rope.sin))
         return
-    step = src - dst
-    if step <= 0:
-        raise ValueError(f"Expected dst < src for in-place slide, got dst={dst}, src={src}")
-    c = all_k.shape[2] * all_k.shape[3]
-    block = triton.next_power_of_2(c)
-    pos = 0
-    while pos < count:
-        n = min(step, count - pos)
-        if cos_t is None or sin_t is None:
-            all_k[:, dst + pos : dst + pos + n].copy_(all_k[:, src + pos : src + pos + n])
-        else:
-            _slide_rotate_k_kernel[(n,)](
-                all_k,
-                cos_t,
-                sin_t,
-                dst + pos,
-                src + pos,
-                c,
-                t_dim,
-                block,
-                num_warps=4,
-                enable_fp_fusion=True,
-            )
-        pos += n
+    c = raw_k.shape[2] * raw_k.shape[3]
+    _rotate_raw_k_kernel[(raw_k.shape[1],)](
+        raw_k,
+        rotated_k,
+        rope.cos,
+        rope.sin,
+        c,
+        rope.cos.stride(1),
+        triton.next_power_of_2(c),
+        num_warps=4,
+        enable_fp_fusion=False,
+    )
 
 
-def slide_v_inplace(all_v: torch.Tensor, dst: int, src: int, count: int) -> None:
-    """Shift all_v[:, src:src+count] -> all_v[:, dst:dst+count] (dst < src) in-place without scratch allocation."""
+def slide_inplace(buffer: torch.Tensor, dst: int, src: int, count: int) -> None:
+    """Shift buffer[:, src:src+count] -> buffer[:, dst:dst+count] (dst < src) in-place without scratch allocation."""
     if count <= 0:
         return
     step = src - dst
@@ -289,7 +273,7 @@ def slide_v_inplace(all_v: torch.Tensor, dst: int, src: int, count: int) -> None
     pos = 0
     while pos < count:
         n = min(step, count - pos)
-        all_v[:, dst + pos : dst + pos + n].copy_(all_v[:, src + pos : src + pos + n])
+        buffer[:, dst + pos : dst + pos + n].copy_(buffer[:, src + pos : src + pos + n])
         pos += n
 
 

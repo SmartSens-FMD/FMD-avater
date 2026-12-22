@@ -10,8 +10,10 @@ Set environment variables before importing the engine. The presets configure bac
 | `A2V_ATTENTION` | `fa2` | `fa2`, `fa3`, `sage`, `auto` |
 | `A2V_SAGE_FLASH_BACKEND` | `fa2` | `fa2` or `fa3` for cross-attention and short sequences in Sage mode |
 | `A2V_DECODER` | `auto` | `lightvae` or `tae`. Auto prefers LightVAE when its file exists |
-| `A2V_CUDA_GRAPH` | `1` | Capture steady denoising and clean KV updates separately |
-| `A2V_OFFLOAD_T5` | `1` | Move UMT5 back to CPU after prompt encoding |
+| `A2V_CUDA_GRAPH` | `1` | Capture denoising by history shape and clean KV updates at steady state |
+| `A2V_OFFLOAD_T5` | `1` | Move UMT5 back to CPU after encoding. Encode on CPU if less than 12 GiB is free or a CUDA allocation fails |
+| `A2V_FIXED_KV_CPU` | `1` | Store the immutable video prefix in pinned CPU memory and reuse its GPU copy across sessions |
+| `A2V_TEXT_KV_CPU` | `1` | Keep cached text keys and values in pinned CPU memory and stage the active prompt on the GPU |
 | `A2V_TRITON_ROPE` | `1` | Fuse Q/K RMSNorm and rotary embeddings. Set to 0 for PyTorch rotation |
 | `A2V_LIGHTVAE_FASTPATH` | `1` | Channels-last 3D convolutions and fused RMSNorm/SiLU |
 | `A2V_TAE_BF16` | `0` | Use BF16 instead of FP32 for the TAE decoder |
@@ -42,6 +44,6 @@ The 30 Transformer blocks contribute 300 projections. Eleven audio injectors con
 
 ## Streaming memory
 
-Each block runs four read-only denoising passes at 1000, 937.5, 833.3333 and 625, followed by one clean KV update at zero. Once the cache holds the reference, six fixed latents and two recent eight-latent blocks, each new commit drops the older recent block and rotates the time component of the retained keys. CUDA Graphs are captured on demand at this steady shape. Separate CUDA streams overlap generation and decoding. A CPU worker encodes H.264 and AAC.
+Each block runs four read-only denoising passes at 1000, 937.5, 833.3333 and 625, followed by one clean KV update at zero. V17 keeps the reference, a fixed block and the two most recent blocks. Each block contains six latents. When the window slides, the engine moves unrotated keys and values, then applies RoPE at the new positions using the stored normalized keys. This avoids repeatedly rotating rounded keys. CUDA Graphs are captured on demand for each supported history shape. Separate CUDA streams overlap generation and decoding. A CPU worker encodes H.264 and AAC.
 
-视频历史长度固定，音频上下文独立维护。默认向左保留 1.5 秒音频，向右最多读取已经到达的 0.5 秒音频。T5 对未缓存的提示词需重新编码，启用卸载时仍可能产生瞬时显存峰值。
+V17 每块固定 6 个 latent。滑动窗口保留首块和最近两块，按新位置从未旋转的 Key 重新计算 RoPE。音频上下文独立维护。默认向左保留 1.5 秒音频，向右最多读取已经到达的 0.5 秒音频。默认将固定视频前缀和文本 KV 缓存卸载到锁页内存。启用 T5 卸载时，如果空闲显存不足 12 GiB 或编码时显存分配失败，提示词会改用 CPU 编码。

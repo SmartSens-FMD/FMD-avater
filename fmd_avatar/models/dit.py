@@ -1,9 +1,10 @@
-"""Pure-inference FP8 W8A8 FMD-Avatar DiT with fused Triton kernels, FA3, and shared-pool CUDA Graph."""
+"""FMD-Avatar V17 DiT with FP8 W8A8 projections, reset RoPE and shared CUDA Graph buffers."""
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import weakref
 from pathlib import Path
 
@@ -22,10 +23,11 @@ from fmd_avatar.acceleration.kernels import (
     layernorm_quant,
     norm_quant,
     rms_rope,
-    slide_rotate_k_inplace,
-    slide_v_inplace,
+    rotate_raw_k,
+    slide_inplace,
 )
 from fmd_avatar.acceleration.rope import PreparedRoPE, prepare_rope
+from fmd_avatar.schedule import BLOCK_LATENTS, HISTORY
 
 from .support import FP32AffineMixin, FP32RMSNorm, MotionEncoder_tc, NativeLayerNorm, rope_precompute
 
@@ -119,6 +121,12 @@ class Head(nn.Module):
         return self.head((norm_x * (1.0 + scale) + shift).to(self.head.weight.dtype))
 
 
+def _snapshot(tensor, cpu_offload):
+    if cpu_offload and tensor.is_cuda:
+        return torch.empty_like(tensor, device="cpu", pin_memory=True).copy_(tensor)
+    return tensor.detach().clone()
+
+
 class FP8Block(nn.Module):
     """Single fused Transformer block with shared KV scratch pool and Text KV cache."""
 
@@ -143,7 +151,7 @@ class FP8Block(nn.Module):
         self.cross_norm_k = FusedRMSNorm(dim, eps=eps)
         self.ffn_0 = FP8Linear(dim, ffn_dim)
         self.ffn_2 = FP8Linear(ffn_dim, dim)
-        # Single shared per-block scratch pool for chunk=6, chunk=8, and commit_clean.
+        # Keep unrotated history separate from graph-stable attention inputs.
         self._pool = None
         self._active_view = None
         self._text_kv_cache = {}
@@ -161,7 +169,9 @@ class FP8Block(nn.Module):
         ctx = context.to(torch.bfloat16)
         ck = self.cross_norm_k(self.cross_k(ctx)).view(1, -1, self.num_heads, self.head_dim)
         cv = self.cross_v(ctx).view(1, -1, self.num_heads, self.head_dim)
-        if len(self._text_kv_cache) >= 8:
+        if ck.is_cuda and os.getenv("A2V_TEXT_KV_CPU", "1") == "1":
+            ck, cv = _snapshot(ck, True), _snapshot(cv, True)
+        if len(self._text_kv_cache) >= 16:
             self._text_kv_cache.clear()
         self._text_kv_cache[key] = (context, ck, cv)
         return ck, cv
@@ -185,11 +195,13 @@ class FP8Block(nn.Module):
             pool = {
                 "all_k": all_k,
                 "all_v": all_v,
+                "rotated_k": torch.empty_like(all_k),
                 "ck": ck,
                 "cv": cv,
                 "owner_id": owner_id,
                 "owner_ver": owner_ver,
-                "history_key": None,
+                "prefix_key": None,
+                "rotation_key": None,
                 "text_key": None,
             }
             self._pool = pool
@@ -213,6 +225,8 @@ class FP8Block(nn.Module):
         pool_tokens: int = 0,
         owner_id: int | None = None,
         history_ver: int = 0,
+        history_rope: PreparedRoPE | None = None,
+        reference_tokens: int = 0,
     ):
         length = pool_tokens if pool_owned else (0 if old_k is None else old_k.shape[1])
         total = length + current
@@ -226,34 +240,41 @@ class FP8Block(nn.Module):
         if pool_owned:
             if pool["owner_id"] != owner_id or pool["owner_ver"] != history_ver:
                 raise RuntimeError("KV cache pool was superseded by another session")
-        elif length > 0:
-            previous = pool["history_key"]
-            same_tensors = previous is not None and previous[0]() is old_k and previous[1]() is old_v
-            if not same_tensors or previous[2] != history_ver or pool["owner_id"] != owner_id:
-                pool["all_k"][:, :length].copy_(old_k)
-                pool["all_v"][:, :length].copy_(old_v)
-                pool["history_key"] = (weakref.ref(old_k), weakref.ref(old_v), history_ver)
-                pool["owner_id"] = owner_id
-                pool["owner_ver"] = history_ver
         else:
-            pool["history_key"] = None
+            prefix = pool["prefix_key"]
+            if length == 0:
+                pool["prefix_key"] = None
+                pool["rotation_key"] = None
+            elif not (prefix and prefix[0]() is old_k and prefix[1]() is old_v and prefix[2] == length):
+                pool["all_k"][:, :length].copy_(old_k, non_blocking=True)
+                pool["all_v"][:, :length].copy_(old_v, non_blocking=True)
+                pool["prefix_key"] = (weakref.ref(old_k), weakref.ref(old_v), length)
+                pool["rotation_key"] = None
             pool["owner_id"] = owner_id
             pool["owner_ver"] = history_ver
 
+        # Only a clean commit changes the history between the four denoising passes.
+        rotation_key = (owner_id, history_ver, length)
+        if length and pool["rotation_key"] != rotation_key:
+            rotate_raw_k(pool["all_k"][:, :length], pool["rotated_k"][:, :length], history_rope)
+            pool["rotation_key"] = rotation_key
+
         tkey = ck
         if pool["text_key"] is not tkey:
-            pool["ck"].copy_(ck)
-            pool["cv"].copy_(cv)
+            pool["ck"].copy_(ck, non_blocking=True)
+            pool["cv"].copy_(cv, non_blocking=True)
             pool["text_key"] = tkey
         self._active_view = {
             "all_k": pool["all_k"][:, :total],
+            "rotated_k": pool["rotated_k"][:, :total],
+            "reference_tokens": reference_tokens,
             "all_v": pool["all_v"][:, :total],
             "ck": pool["ck"],
             "cv": pool["cv"],
         }
         return reallocated
 
-    def _self_attn(self, packed, scale, shape, rope: PreparedRoPE, commit: bool) -> torch.Tensor:
+    def _project_self_kv(self, packed, scale, shape, rope: PreparedRoPE) -> torch.Tensor:
         buf = self._active_view
         all_k, all_v = buf["all_k"], buf["all_v"]
         q = self.self_q.packed(packed, scale, shape)
@@ -268,10 +289,25 @@ class FP8Block(nn.Module):
             self.eps,
             rope.cos,
             rope.sin,
+            buf["rotated_k"],
             all_k,
         )
         all_v[:, all_v.shape[1] - shape[1] :].copy_(v.view(1, shape[1], self.num_heads, self.head_dim))
-        return self.self_o(self_attn_fn(query, all_k, all_v).flatten(2))
+        return query
+
+    def _self_attn(self, packed, scale, shape, rope: PreparedRoPE) -> torch.Tensor:
+        query = self._project_self_kv(packed, scale, shape, rope)
+        buf = self._active_view
+        k, v = buf["rotated_k"], buf["all_v"]
+        n = buf["reference_tokens"]
+        if n:
+            # The reference must never read the noisy video block.
+            reference = self_attn_fn(query[:, :n], k[:, :n], v[:, :n])
+            video = self_attn_fn(query[:, n:], k, v)
+            result = torch.cat((reference, video), dim=1)
+        else:
+            result = self_attn_fn(query, k, v)
+        return self.self_o(result.flatten(2))
 
     def _cross_attn(self, x: torch.Tensor) -> torch.Tensor:
         buf = self._active_view
@@ -287,12 +323,12 @@ class FP8Block(nn.Module):
         return self.ffn_2.packed(fq, fs, y.shape)
 
     def forward_fused(
-        self, x: torch.Tensor, mod: torch.Tensor, rope: PreparedRoPE, boundary: int, commit: bool
+        self, x: torch.Tensor, mod: torch.Tensor, rope: PreparedRoPE, boundary: int
     ) -> torch.Tensor:
         """Fast path for 2-segment modulation (steady-state & empty-history blocks)."""
         e = [v.squeeze(1) for v in (self.modulation.unsqueeze(2).to(mod.dtype) + mod).chunk(6, dim=1)]
         packed, scale = norm_quant(x, e[0], e[1], boundary, self.eps)
-        x = gate_add(x, self._self_attn(packed, scale, x.shape, rope, commit), e[2], boundary)
+        x = gate_add(x, self._self_attn(packed, scale, x.shape, rope), e[2], boundary)
         x = self._cross_attn(x)
         packed, scale = norm_quant(x, e[3], e[4], boundary, self.eps)
         return gate_add(x, self._ffn(packed, scale, x.shape), e[5], boundary)
@@ -301,28 +337,7 @@ class FP8Block(nn.Module):
         """Last-block commit fastpath: compute & store K and V without self_o, cross_attn, or FFN."""
         e = [v.squeeze(1) for v in (self.modulation.unsqueeze(2).to(mod.dtype) + mod).chunk(6, dim=1)]
         packed, scale = norm_quant(x, e[0], e[1], boundary, self.eps)
-        buf = self._active_view
-        all_k, all_v = buf["all_k"], buf["all_v"]
-        q = self.self_q.packed(packed, scale, x.shape)
-        k = self.self_k.packed(packed, scale, x.shape)
-        v = self.self_v.packed(packed, scale, x.shape)
-        _ = rms_rope(
-            q,
-            k,
-            self.self_norm_q.weight,
-            self.self_norm_k.weight,
-            self.eps,
-            self.eps,
-            rope.cos,
-            rope.sin,
-            all_k,
-        )
-        all_v[:, all_v.shape[1] - x.shape[1] :].copy_(v.view(1, x.shape[1], self.num_heads, self.head_dim))
-
-
-# ---------------------------------------------------------------------------
-# Pure-Inference FMD-Avatar FP8 DiT
-# ---------------------------------------------------------------------------
+        self._project_self_kv(packed, scale, x.shape, rope)
 
 
 class AvatarFP8DiT(nn.Module):
@@ -370,7 +385,6 @@ class AvatarFP8DiT(nn.Module):
         )
 
         self._rope_cache = {}
-        self._shift_rope_cache = {}
         self._context_cache = {}
         self._graphs = {}
         self._graph_stream = None
@@ -384,10 +398,16 @@ class AvatarFP8DiT(nn.Module):
         flash_backend()
         get_sageattn()
         with safe_open(str(path), framework="pt", device="cpu", backend="pread") as reader:
-            raw_meta = (reader.metadata() or {}).get("fmd_avatar_fp8")
-            if not raw_meta:
-                raise ValueError(f"Expected FMD-Avatar FP8 safetensors with fmd_avatar_fp8 metadata: {path}")
-            meta = json.loads(raw_meta)
+            meta = json.loads((reader.metadata() or {}).get("fmd_avatar_fp8", "{}"))
+            if (
+                meta.get("format") != "fmd-avatar-v17-w8a8-v1"
+                or meta.get("block_latents") != BLOCK_LATENTS
+                or meta.get("history") != [1, 2]
+                or meta.get("reset_rope") is not True
+            ):
+                raise ValueError(
+                    f"Expected a merged FMD-Avatar V17 FP8 checkpoint. See docs/models.md: {path}"
+                )
             with torch.device("meta"):
                 model = cls(device=device, use_cuda_graph=use_cuda_graph)
             dev = model.device
@@ -482,25 +502,9 @@ class AvatarFP8DiT(nn.Module):
         self._graphs.clear()
         self._graph_pool = None
         self._context_cache.clear()
+        self._rope_cache.clear()
         for blk in self.blocks:
             blk.clear_caches()
-
-    def _get_shift_rope(self, delta_t: int) -> tuple[torch.Tensor | None, torch.Tensor | None, int]:
-        d = self.dim // self.num_heads
-        c = d // 2
-        t_pairs = c - 2 * (c // 3)
-        t_dim = t_pairs * 2
-        if delta_t <= 0:
-            return None, None, t_dim
-        cached = self._shift_rope_cache.get(delta_t)
-        if cached is not None:
-            return cached
-        phase = self.freqs[delta_t, :t_pairs].conj()
-        cos_t = phase.real.to(device=self.device, dtype=torch.float32).contiguous()
-        sin_t = phase.imag.to(device=self.device, dtype=torch.float32).contiguous()
-        entry = (cos_t, sin_t, t_dim)
-        self._shift_rope_cache[delta_t] = entry
-        return entry
 
     def start_turn_cache(self, fixed_cache: dict) -> dict:
         """Create a pool-owned turn cache initialized from an immutable fixed_cache."""
@@ -531,7 +535,7 @@ class AvatarFP8DiT(nn.Module):
         if cached is not None:
             return cached
         dummy = torch.empty(
-            (1, tokens, self.num_heads, self.dim // self.num_heads), device=self.device, dtype=torch.bfloat16
+            (1, tokens, 1, self.dim // self.num_heads), device=self.device, dtype=torch.bfloat16
         )
         prepared = prepare_rope(rope_precompute(dummy, grids, self.freqs, start=None))
         if len(self._rope_cache) >= 64:
@@ -604,13 +608,13 @@ class AvatarFP8DiT(nn.Module):
                 if idx == last_idx:
                     blk.forward_kv_only(hidden, mod, rope, ref_tokens)
                 else:
-                    hidden = blk.forward_fused(hidden, mod, rope, ref_tokens, True)
+                    hidden = blk.forward_fused(hidden, mod, rope, ref_tokens)
                     hidden = self._inject_audio(idx, hidden, ref_tokens, local_audio, global_audio)
             return torch.zeros(
                 (1, self.out_dim, frames, height * 2, width * 2), device=x.device, dtype=x.dtype
             )
         for idx, blk in enumerate(self.blocks):
-            hidden = blk.forward_fused(hidden, mod, rope, ref_tokens, False)
+            hidden = blk.forward_fused(hidden, mod, rope, ref_tokens)
             hidden = self._inject_audio(idx, hidden, ref_tokens, local_audio, global_audio)
         pred = self.head(hidden[:, ref_tokens:], emb)
 
@@ -657,7 +661,11 @@ class AvatarFP8DiT(nn.Module):
         keep_first = cache.get("keep_first_blocks", 1)
         recent = cache.get("recent_blocks", 2)
         # Reserve the reference, fixed six latents, rolling history and next block.
-        steady_latents = 1 + 6 + 8 * recent + 8
+        steady_latents = 1 + (keep_first + recent + 1) * BLOCK_LATENTS
+        history_rope = None
+        if hist_tokens:
+            size = torch.tensor([[hist_tokens // frame_tokens, height, width]], device="cpu")
+            history_rope = self._get_rope(hist_tokens, [[torch.zeros_like(size), size, size]])
         reserve_total = max(hist_tokens + current_tokens, steady_latents * frame_tokens)
         embedded_ctx = self._embed_context(context)
         reallocated = False
@@ -675,6 +683,8 @@ class AvatarFP8DiT(nn.Module):
                 pool_tokens=pool_tokens,
                 owner_id=owner_id,
                 history_ver=history_ver,
+                history_rope=history_rope,
+                reference_tokens=frame_tokens if include_ref else 0,
             ):
                 reallocated = True
         if reallocated and self._graphs:
@@ -683,11 +693,10 @@ class AvatarFP8DiT(nn.Module):
         t_tensor = torch.as_tensor(timestep, device=self.device, dtype=torch.float32)
 
         # Only the steady commit has a fixed history. Keep prefill and cache rotation eager.
-        steady_commit = commit and frames == 8 and tuple(cache["blocks"]) == (6, 8, 8)
+        steady_commit = commit and frames == BLOCK_LATENTS and tuple(cache["blocks"]) == HISTORY
         can_graph = (
             self.use_cuda_graph
             and (role == "read_only" or steady_commit)
-            and tuple(cache["blocks"]) == (6, 8, 8)
             and offset > 0
             and audio is not None
         )
@@ -720,13 +729,12 @@ class AvatarFP8DiT(nn.Module):
                     raise RuntimeError(
                         f"KV slide mismatch: src={src_toks} + suffix={suffix_toks} != written={total_written}"
                     )
-                cos_t, sin_t, t_dim = self._get_shift_rope(dropped_frames)
                 for blk in self.blocks:
                     pool = blk._pool
-                    slide_rotate_k_inplace(
-                        pool["all_k"], prefix_toks, src_toks, suffix_toks, cos_t, sin_t, t_dim
-                    )
-                    slide_v_inplace(pool["all_v"], prefix_toks, src_toks, suffix_toks)
+                    if pool["prefix_key"] and prefix_toks < pool["prefix_key"][2]:
+                        pool["prefix_key"] = None
+                    slide_inplace(pool["all_k"], prefix_toks, src_toks, suffix_toks)
+                    slide_inplace(pool["all_v"], prefix_toks, src_toks, suffix_toks)
                 blocks = all_blocks[:keep_first] + all_blocks[-recent:]
                 new_length = prefix_toks + suffix_toks
             else:
@@ -740,7 +748,7 @@ class AvatarFP8DiT(nn.Module):
                     pool = blk._pool
                     pool["owner_id"] = owner_id
                     pool["owner_ver"] = new_ver
-                    pool["history_key"] = None
+                    pool["rotation_key"] = None
                 cache.update(
                     layers=None,
                     video_frames=offset + frames,
@@ -752,22 +760,15 @@ class AvatarFP8DiT(nn.Module):
                     _pool_tokens=new_length,
                 )
             else:
-                new_layers = [
-                    {
-                        "k": blk._pool["all_k"][:, :new_length].detach().clone(),
-                        "v": blk._pool["all_v"][:, :new_length].detach().clone(),
-                    }
-                    for blk in self.blocks
-                ]
-                for idx, blk in enumerate(self.blocks):
+                offload = cache["cpu_offload"]
+                new_layers = []
+                for blk in self.blocks:
                     pool = blk._pool
-                    pool["owner_id"] = owner_id
-                    pool["owner_ver"] = new_ver
-                    pool["history_key"] = (
-                        weakref.ref(new_layers[idx]["k"]),
-                        weakref.ref(new_layers[idx]["v"]),
-                        new_ver,
-                    )
+                    k = _snapshot(pool["all_k"][:, :new_length], offload)
+                    v = _snapshot(pool["all_v"][:, :new_length], offload)
+                    new_layers.append({"k": k, "v": v})
+                    pool["prefix_key"] = (weakref.ref(k), weakref.ref(v), new_length)
+                    pool["rotation_key"] = None
                 cache.update(
                     layers=new_layers,
                     video_frames=offset + frames,
@@ -839,7 +840,9 @@ class AvatarFP8DiT(nn.Module):
         return x
 
 
-def new_kv_cache(keep_first_blocks: int = 1, recent_blocks: int = 2, *, in_pool: bool = True) -> dict:
+def new_kv_cache(
+    keep_first_blocks: int = 1, recent_blocks: int = 2, *, in_pool: bool = True, cpu_offload: bool = False
+) -> dict:
     return {
         "video_frames": 0,
         "blocks": [],
@@ -847,6 +850,7 @@ def new_kv_cache(keep_first_blocks: int = 1, recent_blocks: int = 2, *, in_pool:
         "keep_first_blocks": keep_first_blocks,
         "recent_blocks": recent_blocks,
         "in_pool": in_pool,
+        "cpu_offload": cpu_offload,
         "_pool_owned": False,
         "_pool_tokens": 0,
     }

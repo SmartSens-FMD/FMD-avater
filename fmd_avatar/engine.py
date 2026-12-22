@@ -33,7 +33,8 @@ from .prompts import (
     THINKING_SPEAKING_PROMPT,
     random_speaking_prompt,
 )
-from .reference import FPS, load_reference
+from .reference import load_reference
+from .schedule import BLOCK_FRAMES, BLOCK_LATENTS, FPS, PREFIX_LATENTS
 
 
 class A2VEngine:
@@ -93,6 +94,9 @@ class A2VEngine:
         return {
             "ready": self.ready,
             "weights": "fp8",
+            "model": "v17",
+            "block_latents": BLOCK_LATENTS,
+            "block_frames": BLOCK_FRAMES,
             "decoder": self.decoder,
             "precision": "fp8_w8a8",
             "quantized_layers": self.dit.quantized_layers,
@@ -110,20 +114,34 @@ class A2VEngine:
             missing = [p for p in unique if p not in self._cond_cache]
             if not missing:
                 return
-            if self.offload_t5:
-                self.text.to(self.device)
-            try:
-                with torch.inference_mode(), torch.autocast(self.device.type, dtype=torch.bfloat16):
-                    for p in missing:
+
+            def encode(device):
+                with torch.inference_mode(), torch.autocast(device.type, dtype=torch.bfloat16):
+                    for prompt in missing:
+                        if prompt in self._cond_cache:
+                            continue
                         if len(self._cond_cache) >= 64:
                             self._cond_cache.clear()
-                        self._cond_cache[p] = self.text(text_prompts=[p])["prompt_embeds"].detach()
-            finally:
-                if self.offload_t5:
+                        emb = self.text(text_prompts=[prompt])["prompt_embeds"].detach()
+                        self._cond_cache[prompt] = emb.to(self.device, torch.bfloat16)
+
+            if not self.offload_t5:
+                encode(self.device)
+                return
+            # Keep enough headroom for T5 parameters and the prompt activations.
+            if torch.cuda.mem_get_info(self.device)[0] >= 12 * 2**30:
+                try:
+                    self.text.to(self.device)
+                    encode(self.device)
+                    return
+                except torch.cuda.OutOfMemoryError:
+                    pass
+                finally:
                     torch.cuda.current_stream(self.device).synchronize()
                     self.text.to("cpu")
                     gc.collect()
                     torch.cuda.empty_cache()
+            encode(torch.device("cpu"))
 
     def conditioning(self, prompt: str) -> torch.Tensor:
         cached = self._cond_cache.get(prompt)
@@ -159,6 +177,7 @@ class A2VEngine:
         """Encode once, optionally cache clean visual history for a reference clip."""
         with self.lock, torch.cuda.device(self.device), torch.cuda.stream(self.dit_stream):
             self.ready = False
+            self.tae.reset()
             self.dit.clear_caches()
             self.fixed_cache = None
             self.avatar = None
@@ -178,17 +197,18 @@ class A2VEngine:
                 data["visual_context"] = self.conditioning(
                     "The person faces the camera calmly with closed lips. Static camera."
                 )
-                self.fixed_cache = new_kv_cache(in_pool=False)
+                self.fixed_cache = new_kv_cache(
+                    in_pool=False, cpu_offload=os.getenv("A2V_FIXED_KV_CPU", "1") == "1"
+                )
                 self.dit.predict(
-                    z[:, :, 1:7],
+                    z[:, :, 1 : 1 + BLOCK_LATENTS],
                     data["reference"],
                     data["visual_context"],
-                    self.silence(24),
+                    self.silence(BLOCK_FRAMES),
                     self.fixed_cache,
                     [0.0],
                     role="commit_clean",
                 )
-                self.silence(32)
             self.dit_stream.synchronize()
             self.avatar = data
             self.ready = True
@@ -196,7 +216,7 @@ class A2VEngine:
     def _prime_decoder(self, data):
         self.tae.reset()
         # Consume the reference or recent visual context without emitting it.
-        prime = data["latents"][:, :, -6:].to(self.device)
+        prime = data["latents"][:, :, -BLOCK_LATENTS:].to(self.device)
         for part in prime.split(2, dim=2):
             self.tae.decode(part)
 
@@ -334,6 +354,7 @@ class A2VEngine:
             finally:
                 sub0_decoded.set()
                 send(enc_queue, None)
+                self.tae.reset()
 
         enc_future = None
         tae_future = None
@@ -406,13 +427,15 @@ class A2VEngine:
 
                 # Prepare recent visual history concurrently with decoder initialization.
                 if self.fixed_cache:
-                    for start in (7, 15):
-                        z = av_data["latents"][:, :, start : start + 8].to(self.device, torch.bfloat16)
+                    for start in range(1 + BLOCK_LATENTS, PREFIX_LATENTS, BLOCK_LATENTS):
+                        z = av_data["latents"][:, :, start : start + BLOCK_LATENTS].to(
+                            self.device, torch.bfloat16
+                        )
                         self.dit.predict(
                             z,
                             av_data["reference"],
                             av_data["visual_context"],
-                            self.silence(32),
+                            self.silence(BLOCK_FRAMES),
                             cache,
                             [0.0],
                             role="commit_clean",
@@ -444,8 +467,8 @@ class A2VEngine:
                 while not cancel_event.is_set():
                     if pipeline_error:
                         raise pipeline_error[0]
-                    lat_n = 8 if cache["blocks"] else 6
-                    frame_n = lat_n * 4
+                    lat_n = BLOCK_LATENTS
+                    frame_n = BLOCK_FRAMES
                     end_frame = generated_frames + frame_n
                     start_sample = generated_frames * sample_rate // FPS
                     need_samples = end_frame * sample_rate // FPS - start_sample

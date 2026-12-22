@@ -7,10 +7,7 @@ import torch
 from PIL import Image, ImageOps
 
 from .media.vae import encode_wan_latents
-
-FPS = 24
-# Reference + six fixed latents + two eight-latent history blocks.
-PREFIX_FRAMES = 1 + (6 + 8 + 8) * 4
+from .schedule import FPS, PREFIX_FRAMES, PREFIX_LATENTS
 
 
 def read_rgb(path: Path) -> np.ndarray:
@@ -58,10 +55,12 @@ def load_reference(path, device):
             or width % 2
             or height % 2
             or z.ndim != 5
-            or z.shape[2] not in (1, 23)
+            or z.shape[2] not in (1, PREFIX_LATENTS)
             or z.shape != (1, 48, z.shape[2], 2 * ((height + 31) // 32), 2 * ((width + 31) // 32))
         ):
-            raise ValueError("Invalid reference cache dimensions")
+            raise ValueError(
+                "Invalid reference cache dimensions. Rebuild the cache with fmd_avatar.reference for V17."
+            )
         return {"width": width, "height": height, "latents": z}
     return prepare_reference(path, device)
 

@@ -1,8 +1,8 @@
 # Model files · 模型文件
 
-The current DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
+The V17 DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
 
-当前版本使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
+V17 使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
 
 ```text
 checkpoints/
@@ -18,6 +18,14 @@ checkpoints/
 ```
 
 ## DiT checkpoint · 主模型
+
+Use the V17 checkpoint with the `fmd_avatar_fp8` metadata field. The loader checks the six-latent block size, 1+2 history and reset RoPE. Earlier checkpoints trained with eight-latent continuation blocks are incompatible. Rebuild video reference caches from the original clip after upgrading. Single-image caches remain compatible.
+
+请使用带有 `fmd_avatar_fp8` 元数据的 V17 主模型。旧版权重的后续块长为 8，无法直接用于 V17。升级后请用原视频重新生成参考缓存，单图缓存可继续使用。
+
+```bash
+echo "45cad2e34eaa031197ed2860be024c5ddaa589a5a7904f90d752001806d24578  checkpoints/avatar-fp8.safetensors" | sha256sum -c -
+```
 
 Both the CLI and the streaming server load the same file. The [DiT loader](../fmd_avatar/models/dit.py) reads the quantized projections, per-row scales and remaining tensors directly from this checkpoint. To override only the DiT path, set `AVATAR_A2V_CHECKPOINT` to the merged file.
 
@@ -45,6 +53,6 @@ python -m fmd_avatar.infer --reference outputs/reference.safetensors \
   --audio inputs/speech.wav --output outputs/cached.mp4
 ```
 
-Images keep their original dimensions. The encoder pads to multiples of 32 and the decoder crops the output. Use even dimensions for H.264. A constant 24 fps clip supplies its first 89 frames, corresponding to a reference and 6 + 8 + 8 latent positions. The clip's audio is ignored. Choose a quiet reference clip with a stationary camera. The cache stores visual latents, so treat it as private media.
+Images keep their original dimensions. The encoder pads to multiples of 32 and the decoder crops the output. Use even dimensions for H.264. A constant 24 fps clip supplies its first 73 frames, corresponding to a reference and 6 + 6 + 6 latent positions. The clip's audio is ignored. Choose a quiet reference clip with a stationary camera. The cache stores visual latents, so treat it as private media.
 
-图片和视频都可以预处理为缓存。视频入口读取 24 fps 素材的前 89 帧，不使用原音轨。建议使用固定机位、人物自然静立的短片。缓存包含人物视觉信息，应与原素材同等保护。
+图片和视频都可以预处理为缓存。视频入口读取 24 fps 素材的前 73 帧，不使用原音轨。建议使用固定机位、人物自然静立的短片。缓存包含人物视觉信息，应与原素材同等保护。
