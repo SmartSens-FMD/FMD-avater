@@ -146,10 +146,10 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 
 | GPU | Resolution (W × H) | Avg. time to first frame | Peak VRAM | Avg. FPS |
 |---|---|---:|---:|---:|
-| [RTX 5090](configs/rtx5090.sh) | 800 × 544 | 519 ms | 16.42 GiB | 40.04 |
-| [RTX 5090](configs/rtx5090.sh) | 640 × 960 | 698 ms | 19.83 GiB | 25.45 |
-| [RTX 5090](configs/rtx5090.sh) | 576 × 1024 | 674 ms | 19.11 GiB | 28.96 |
-| RTX 6000D | 480 × 832 | 933 ms | 16.20 GiB | 31.43 |
+| RTX 5090 | 800 × 544 | 519 ms | 16.42 GiB | 40.04 |
+| RTX 5090 | 640 × 960 | 698 ms | 19.83 GiB | 25.45 |
+| RTX 5090 | 576 × 1024 | 674 ms | 19.11 GiB | 28.96 |
+| RTX PRO 6000D | 480 × 832 | 933 ms | 16.20 GiB | 31.43 |
 
 [Acceleration guide](docs/acceleration.md)
 
