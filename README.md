@@ -90,7 +90,7 @@ python -m pip install flash-attn==2.8.3 --no-build-isolation
 
 ### 2. Local Inference
 
-Prepare the [model files](#model) and supply your own inputs. The output matches the reference dimensions. Example sizes include **640 × 960** for portrait and **960 × 640** for landscape (width × height).
+Prepare the [model files](#model) and supply your own inputs. The output matches the reference dimensions. Example sizes include **640 × 960**, **576 × 1024**, or **480 × 832** for portrait and **960 × 640** for landscape (width × height).
 
 - `inputs/portrait.png` — a reference image with room for the speaker to wave
 - `inputs/speech.wav` — mono PCM16 WAV at 16, 24 or 48 kHz
@@ -150,7 +150,6 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 
 | GPU | Resolution (W × H) | Avg. time to first frame | Peak VRAM | Avg. FPS |
 |---|---|---:|---:|---:|
-| RTX 5090 | 800 × 544 | 519 ms | 16.42 GiB | 40.04 |
 | RTX 5090 | 640 × 960 | 698 ms | 19.83 GiB | 25.45 |
 | RTX 5090 | 576 × 1024 | 674 ms | 19.11 GiB | 28.96 |
 | RTX PRO 6000D | 480 × 832 | 613.6 ms | 16.20 GiB | 31.43 |
