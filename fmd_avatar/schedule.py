@@ -1,4 +1,4 @@
-"""Temporal layout shared by the V17 sampler, reference encoder and streamer."""
+"""Temporal layout shared by the sampler, reference encoder and streamer."""
 
 FPS = 24
 BLOCK_LATENTS = 6

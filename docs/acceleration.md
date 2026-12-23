@@ -44,6 +44,6 @@ The 30 Transformer blocks contribute 300 projections. Eleven audio injectors con
 
 ## Streaming memory
 
-Each block runs four read-only denoising passes at 1000, 937.5, 833.3333 and 625, followed by one clean KV update at zero. V17 keeps the reference, a fixed block and the two most recent blocks. Each block contains six latents. When the window slides, the engine moves unrotated keys and values, then applies RoPE at the new positions using the stored normalized keys. This avoids repeatedly rotating rounded keys. CUDA Graphs are captured on demand for each supported history shape. Separate CUDA streams overlap generation and decoding. A CPU worker encodes H.264 and AAC.
+Each block runs four read-only denoising passes at 1000, 937.5, 833.3333 and 625, followed by one clean KV update at zero. The KV cache keeps the reference, a fixed block and the two most recent blocks. Each block contains six latents. When the window slides, the engine moves unrotated keys and values, then applies RoPE at the new positions using the stored normalized keys. This avoids repeatedly rotating rounded keys. CUDA Graphs are captured on demand for each supported history shape. Separate CUDA streams overlap generation and decoding. A CPU worker encodes H.264 and AAC.
 
-V17 每块固定 6 个 latent。滑动窗口保留首块和最近两块，按新位置从未旋转的 Key 重新计算 RoPE。音频上下文独立维护。默认向左保留 1.5 秒音频，向右最多读取已经到达的 0.5 秒音频。默认将固定视频前缀和文本 KV 缓存卸载到锁页内存。启用 T5 卸载时，如果空闲显存不足 12 GiB 或编码时显存分配失败，提示词会改用 CPU 编码。
+每块固定 6 个 latent。滑动窗口保留首块和最近两块，按新位置从未旋转的 Key 重新计算 RoPE。音频上下文独立维护。默认向左保留 1.5 秒音频，向右最多读取已经到达的 0.5 秒音频。默认将固定视频前缀和文本 KV 缓存卸载到锁页内存。启用 T5 卸载时，如果空闲显存不足 12 GiB 或编码时显存分配失败，提示词会改用 CPU 编码。

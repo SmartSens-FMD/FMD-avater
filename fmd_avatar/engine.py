@@ -94,7 +94,7 @@ class A2VEngine:
         return {
             "ready": self.ready,
             "weights": "fp8",
-            "model": "v17",
+            "model": "FMD-Avatar",
             "block_latents": BLOCK_LATENTS,
             "block_frames": BLOCK_FRAMES,
             "decoder": self.decoder,

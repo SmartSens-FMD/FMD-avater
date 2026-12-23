@@ -59,7 +59,7 @@ def load_reference(path, device):
             or z.shape != (1, 48, z.shape[2], 2 * ((height + 31) // 32), 2 * ((width + 31) // 32))
         ):
             raise ValueError(
-                "Invalid reference cache dimensions. Rebuild the cache with fmd_avatar.reference for V17."
+                "Invalid reference cache dimensions. Rebuild the cache with fmd_avatar.reference."
             )
         return {"width": width, "height": height, "latents": z}
     return prepare_reference(path, device)

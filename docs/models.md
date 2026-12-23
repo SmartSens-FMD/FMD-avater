@@ -1,8 +1,8 @@
 # Model files · 模型文件
 
-The V17 DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
+The FMD-Avatar DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
 
-V17 使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
+FMD-Avatar 使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
 
 ```text
 checkpoints/
@@ -19,9 +19,9 @@ checkpoints/
 
 ## DiT checkpoint · 主模型
 
-Use the V17 checkpoint with the `fmd_avatar_fp8` metadata field. The loader checks the six-latent block size, 1+2 history and reset RoPE. Earlier checkpoints trained with eight-latent continuation blocks are incompatible. Rebuild video reference caches from the original clip after upgrading. Single-image caches remain compatible.
+Use a checkpoint with the `fmd_avatar_fp8` metadata field. The loader checks the six-latent block size, 1+2 history and reset RoPE. Earlier checkpoints trained with eight-latent continuation blocks are incompatible. Rebuild video reference caches from the original clip after upgrading. Single-image caches remain compatible.
 
-请使用带有 `fmd_avatar_fp8` 元数据的 V17 主模型。旧版权重的后续块长为 8，无法直接用于 V17。升级后请用原视频重新生成参考缓存，单图缓存可继续使用。
+请使用带有 `fmd_avatar_fp8` 元数据的主模型。当前推理代码要求每块固定为 6 个 latent，不兼容后续块为 8 个 latent 的旧版权重。升级后请用原视频重新生成参考缓存，单图缓存可继续使用。
 
 ```bash
 echo "45cad2e34eaa031197ed2860be024c5ddaa589a5a7904f90d752001806d24578  checkpoints/avatar-fp8.safetensors" | sha256sum -c -

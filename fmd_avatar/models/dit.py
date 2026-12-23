@@ -1,4 +1,4 @@
-"""FMD-Avatar V17 DiT with FP8 W8A8 projections, reset RoPE and shared CUDA Graph buffers."""
+"""FMD-Avatar DiT with FP8 W8A8 projections, reset RoPE and shared CUDA Graph buffers."""
 
 from __future__ import annotations
 
@@ -406,7 +406,8 @@ class AvatarFP8DiT(nn.Module):
                 or meta.get("reset_rope") is not True
             ):
                 raise ValueError(
-                    f"Expected a merged FMD-Avatar V17 FP8 checkpoint. See docs/models.md: {path}"
+                    "Expected a merged FMD-Avatar FP8 checkpoint with six latent frames per block. "
+                    f"See docs/models.md: {path}"
                 )
             with torch.device("meta"):
                 model = cls(device=device, use_cuda_graph=use_cuda_graph)
