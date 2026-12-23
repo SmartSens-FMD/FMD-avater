@@ -69,6 +69,8 @@ The current inference code requires V17 weights. Rebuild video reference caches 
 
 Keep the tokenizer and processor files in their respective model directories. No separate download is needed. To use a different root, set `AVATAR_MODELS`. See the [full file layout](docs/models.md).
 
+Talking is the base mode. In the released weights, gestures such as waving come from character-specific LoRA fine-tuning and may not transfer reliably to other avatars.
+
 ## Quick Start
 
 ### 1. Installation
