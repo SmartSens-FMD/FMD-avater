@@ -7,7 +7,7 @@ from pathlib import Path
 
 import aiohttp
 
-from fmd_avatar.media.wav import open_wav
+from ss_avatar.media.wav import open_wav
 
 
 async def stream(args):

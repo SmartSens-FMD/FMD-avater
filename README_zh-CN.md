@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="FMD-Avatar · 单张消费级显卡实时生成，语音驱动、文本控制的数字人" width="100%">
+  <img src="assets/banner.svg" alt="SS-Avatar · 单张消费级显卡实时生成，语音驱动、文本控制的数字人" width="100%">
 </p>
 
 <p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <strong>简体中文</strong></p>
@@ -9,7 +9,7 @@
   <a href="#快速开始"><img src="assets/nav-quick-start.svg" width="16" height="16" alt="" align="absmiddle">&nbsp;<strong>快速开始</strong></a>
 </p>
 
-**FMD-Avatar** 基于 Wan2.2 5B，在**单张消费级显卡**（如 GeForce RTX 5090）上即可实时生成数字人视频。用一张照片或一段短视频设定人物，**语音驱动口型**，**文本控制表情与动作**。
+**SS-Avatar** 基于 Wan2.2 5B，在**单张消费级显卡**（如 GeForce RTX 5090）上即可实时生成数字人视频。用一张照片或一段短视频设定人物，**语音驱动口型**，**文本控制表情与动作**。
 
 <!-- SLOT:links | 项目主页、模型权重、技术报告 -->
 
@@ -19,8 +19,8 @@
 - **[YYYY-MM-DD]** 更新摘要。[查看详情](URL)
 -->
 
-- **近期计划** — 我们将开源新版 FMD-Avatar，支持在**单张 NVIDIA GeForce RTX 5090** 上实现 **720p 实时推理**。
-- **[2026-12-21]** **FMD-Avatar v0.1 正式发布！** 本版本内置**两个角色 LoRA**，暂名 `***` 和 `###`。在**单张消费级显卡 NVIDIA GeForce RTX 5090** 上即可实时生成 **640 × 960** 竖屏数字人视频。语音驱动口型，文本提示词控制表情和手势。支持[本地生成 MP4](#2-本地推理)，也可以[通过 WebSocket 流式推理](#3-流式推理)，边发送语音边接收视频。
+- **近期计划** — 我们将发布新版 SS-Avatar，支持在**单张 NVIDIA GeForce RTX 5090** 上实现 **720p 实时推理**。
+- **[2026-12-21]** **SS-Avatar v0.1 正式发布！** 本版本内置**两个角色 LoRA**，暂名 `***` 和 `###`。在**单张消费级显卡 NVIDIA GeForce RTX 5090** 上即可实时生成 **640 × 960** 竖屏数字人视频。语音驱动口型，文本提示词控制表情和手势。支持[本地生成 MP4](#2-本地推理)，也可以[通过 WebSocket 流式推理](#3-流式推理)，边发送语音边接收视频。
 
 ## 推理框架
 
@@ -28,7 +28,7 @@
   <img src="assets/architecture.svg" width="100%" alt="参考素材、动作提示词与语音经编码后输入 Wan2.2 5B DiT。KV 缓存保留视觉历史，解码画面与原始语音合成视频流。">
 </p>
 
-[DiT](fmd_avatar/models/dit.py) 分块生成视频，通过滑动 KV 缓存保留视觉上下文。生成下一块时，[流式引擎](fmd_avatar/engine.py) 使用团队微调的 **TAEHV** 解码器还原已生成的画面，再将画面与原始语音合成视频流。
+[DiT](ss_avatar/models/dit.py) 分块生成视频，通过滑动 KV 缓存保留视觉上下文。生成下一块时，[流式引擎](ss_avatar/engine.py) 使用团队微调的 **TAEHV** 解码器还原已生成的画面，再将画面与原始语音合成视频流。
 
 ## 演示
 
@@ -59,7 +59,7 @@
 <!-- SLOT:weights -->
 | 模型 | 相对于 `checkpoints/` 的路径 | 下载 |
 |---|---|---|
-| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
+| **SS-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
 | **TAEHV** · 团队微调的 Wan2.2 Super 解码器 | `tae.pth` | **Coming Soon** |
 | **Wan2.2-TI2V-5B** · VAE + UMT5 | `Wan2.2-TI2V-5B/` | [Hugging Face](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
 | **Wav2Vec2** · XLSR-53 English | `wav2vec2-large-xlsr-53-english/` | [Hugging Face](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english) |
@@ -69,7 +69,7 @@
 
 分词器和处理器随对应模型一起准备，保留原目录结构即可，无需单独下载。可用 `AVATAR_MODELS` 指定其他模型根目录，详见[完整目录结构](docs/models.md)。
 
-基础模式为自然说话（Talking）。开源权重中的挥手等动作来自针对特定角色的 LoRA 微调，换用其他形象时可能无法稳定复现。
+基础模式为自然说话（Talking）。已发布权重中的挥手等动作来自针对特定角色的 LoRA 微调，换用其他形象时可能无法稳定复现。
 
 ## 快速开始
 
@@ -78,8 +78,8 @@
 使用 Linux、Python 3.12 和支持逐行 FP8 运算的 NVIDIA GPU。编译 FlashAttention 需要与 PyTorch 2.8.0 + CUDA 12.8 兼容的 CUDA 工具链和编译器。
 
 ```bash
-git clone https://github.com/SmartSens-FMD/FMD-avater.git
-cd FMD-avater
+git clone https://github.com/SmartSens-FMD/SS-Avatar.git
+cd SS-Avatar
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip setuptools wheel packaging ninja psutil
@@ -98,7 +98,7 @@ python -m pip install flash-attn==2.8.3 --no-build-isolation
 ```bash
 source configs/rtx5090.sh
 export A2V_DECODER=tae
-python -m fmd_avatar.infer \
+python -m ss_avatar.infer \
   --reference inputs/portrait.png \
   --audio inputs/speech.wav \
   --prompt "The speaker waves hello with one hand while talking to the camera. Static camera." \
@@ -115,7 +115,7 @@ python -m fmd_avatar.infer \
 source .venv/bin/activate
 source configs/rtx5090.sh
 export A2V_DECODER=tae
-python -m fmd_avatar.server --reference inputs/portrait.png
+python -m ss_avatar.server --reference inputs/portrait.png
 ```
 
 **终端 2 · 在仓库根目录发送音频**
@@ -167,4 +167,8 @@ python -m examples.stream \
 
 感谢 [Wan2.2](https://github.com/Wan-Video/Wan2.2)、[Self Gradient Forcing (SGF)](https://github.com/zhuang2002/Self_Gradient_Forcing)、[LightVAE](https://github.com/ModelTC/LightVAE)、[wav2vec 2.0](https://arxiv.org/abs/2006.11477) 和 [TAEHV](https://github.com/madebyollin/taehv) 团队的研究与开源贡献。
 
-[第三方声明](NOTICE.md)
+## 许可协议
+
+SS-Avatar 的自有代码、模型权重和文档采用 [CC BY-NC-SA 4.0](LICENSE)（署名－非商业性使用－相同方式共享 4.0 国际）许可。您可以出于**非商业目的**分享和改编这些内容。分享时请注明作者、附上许可协议链接并说明所作的修改。分享改编作品时，须采用相同或兼容的许可协议。
+
+第三方组件沿用各自的许可协议，详见[第三方声明](NOTICE.md)。

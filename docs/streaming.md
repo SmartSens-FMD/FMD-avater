@@ -1,9 +1,9 @@
 # Streaming interface · 流式接口
 
-Start the [local server](../fmd_avatar/server.py) with an image, clip or [cached reference](models.md). It binds to loopback and serves one active session at a time. A second connection receives HTTP 503 while busy. The example has no authentication or TLS.
+Start the [local server](../ss_avatar/server.py) with an image, clip or [cached reference](models.md). It binds to loopback and serves one active session at a time. A second connection receives HTTP 503 while busy. The example has no authentication or TLS.
 
 ```bash
-python -m fmd_avatar.server --reference inputs/portrait.png --port 8080
+python -m ss_avatar.server --reference inputs/portrait.png --port 8080
 ```
 
 Use [the example client](../examples/stream.py) in a second terminal. With `--pace`, the client sends 100 ms packets at playback speed.

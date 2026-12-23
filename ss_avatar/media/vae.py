@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from fmd_avatar.paths import MODELS_ROOT
+from ss_avatar.paths import MODELS_ROOT
 
 DEFAULT_TAE_CHECKPOINT = Path(
     os.environ.get(
@@ -48,7 +48,7 @@ class TAEDecoder(RGBDecoder):
         device: str | torch.device = "cuda:0",
         dtype: torch.dtype = torch.float32,
     ):
-        from fmd_avatar.vendor.streaming_tae import StatefulTAEDecoder, load_tae
+        from ss_avatar.vendor.streaming_tae import StatefulTAEDecoder, load_tae
 
         self.checkpoint = Path(checkpoint).resolve()
         self.device = torch.device(device)
@@ -145,7 +145,7 @@ def _install_lightvae_fastpath(model) -> None:
 
     from torch import nn
 
-    from fmd_avatar.vendor.wan.vae2_2 import CACHE_T, CausalConv3d, ResidualBlock, RMS_norm, unpatchify
+    from ss_avatar.vendor.wan.vae2_2 import CACHE_T, CausalConv3d, ResidualBlock, RMS_norm, unpatchify
 
     for m in model.modules():
         if isinstance(m, nn.Conv3d):
@@ -251,7 +251,7 @@ class LightVAEDecoder(RGBDecoder):
     def __init__(self, device):
         from safetensors.torch import load_file
 
-        from fmd_avatar.vendor.lightvae_5b_wrapper import LightVAE5BWrapper, _map_lightvae_key_to_wanvae
+        from ss_avatar.vendor.lightvae_5b_wrapper import LightVAE5BWrapper, _map_lightvae_key_to_wanvae
 
         self.checkpoint = lightvae_checkpoint()
         self.dtype = torch.bfloat16
@@ -287,7 +287,7 @@ class LightVAEDecoder(RGBDecoder):
 @torch.inference_mode()
 def encode_wan_latents(pixels_nchw_norm: torch.Tensor, device: str | torch.device = "cuda:0") -> torch.Tensor:
     """On-demand Encoder-Only Wan2.2 5B VAE: loads, encodes [1,3,T,H,W] in [-1,1], then frees VRAM."""
-    from fmd_avatar.vendor.wan_5b_wrapper import WanVAEWrapper
+    from ss_avatar.vendor.wan_5b_wrapper import WanVAEWrapper
 
     dev = torch.device(device)
     vae = WanVAEWrapper()

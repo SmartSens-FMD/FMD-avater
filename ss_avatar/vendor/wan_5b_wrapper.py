@@ -1,7 +1,7 @@
 """Wan 2.2 5B reference encoder."""
 import torch
-from fmd_avatar.paths import MODELS_ROOT
-from fmd_avatar.vendor.wan.vae2_2 import _video_vae
+from ss_avatar.paths import MODELS_ROOT
+from ss_avatar.vendor.wan.vae2_2 import _video_vae
 
 class WanVAEWrapper(torch.nn.Module):
     def __init__(self):

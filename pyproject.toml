@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fmd-avatar"
+name = "ss-avatar"
 version = "0.1.0.dev0"
 description = "Streaming audio-driven avatar video inference"
 readme = "README.md"
+license = "CC-BY-NC-SA-4.0"
+license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "torch==2.8.0", "triton==3.4.0", "transformers==4.51.3", "safetensors>=0.8",
@@ -14,12 +16,15 @@ dependencies = [
   "einops>=0.8", "pillow>=10", "ftfy>=6", "regex", "tqdm", "sentencepiece>=0.2",
 ]
 
+[project.urls]
+Repository = "https://github.com/SmartSens-FMD/SS-Avatar"
+
 [tool.setuptools.packages.find]
-include = ["fmd_avatar*"]
+include = ["ss_avatar*"]
 
 [tool.setuptools.package-data]
-"fmd_avatar.vendor" = ["LICENSE"]
-"fmd_avatar.vendor.taehv" = ["LICENSE", "UPSTREAM.json"]
+"ss_avatar.vendor" = ["LICENSE"]
+"ss_avatar.vendor.taehv" = ["LICENSE", "UPSTREAM.json"]
 
 [tool.ruff]
 line-length = 110

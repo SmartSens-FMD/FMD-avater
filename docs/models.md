@@ -1,8 +1,8 @@
 # Model files · 模型文件
 
-The FMD-Avatar DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
+The SS-Avatar DiT uses one merged FP8 checkpoint, `avatar-fp8.safetensors`. Obtain it and the supporting components separately. The default directory is `checkpoints/` under the working directory. Set `AVATAR_MODELS` before starting Python to change it.
 
-FMD-Avatar 使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
+SS-Avatar 使用一个已融合的 FP8 主模型文件。请另行准备下列编码器和一种解码器。默认从当前工作目录的 `checkpoints/` 读取，也可以在启动前设置 `AVATAR_MODELS`。
 
 ```text
 checkpoints/
@@ -19,15 +19,15 @@ checkpoints/
 
 ## DiT checkpoint · 主模型
 
-Use a checkpoint with the `fmd_avatar_fp8` metadata field. The loader checks the six-latent block size, 1+2 history and reset RoPE. Earlier checkpoints trained with eight-latent continuation blocks are incompatible. Rebuild video reference caches from the original clip after upgrading. Single-image caches remain compatible.
+Use the merged SS-Avatar FP8 checkpoint with its original metadata intact. The loader checks the six-latent block size, 1+2 history and reset RoPE. Earlier checkpoints trained with eight-latent continuation blocks are incompatible. Rebuild video reference caches from the original clip after upgrading. Single-image caches remain compatible.
 
-请使用带有 `fmd_avatar_fp8` 元数据的主模型。当前推理代码要求每块固定为 6 个 latent，不兼容后续块为 8 个 latent 的旧版权重。升级后请用原视频重新生成参考缓存，单图缓存可继续使用。
+请使用已合并的 SS-Avatar FP8 主模型，并保留原始元数据。当前推理代码要求每块固定为 6 个 latent，不兼容后续块为 8 个 latent 的旧版权重。升级后请用原视频重新生成参考缓存，单图缓存可继续使用。
 
 ```bash
 echo "45cad2e34eaa031197ed2860be024c5ddaa589a5a7904f90d752001806d24578  checkpoints/avatar-fp8.safetensors" | sha256sum -c -
 ```
 
-Both the CLI and the streaming server load the same file. The [DiT loader](../fmd_avatar/models/dit.py) reads the quantized projections, per-row scales and remaining tensors directly from this checkpoint. To override only the DiT path, set `AVATAR_A2V_CHECKPOINT` to the merged file.
+Both the CLI and the streaming server load the same file. The [DiT loader](../ss_avatar/models/dit.py) reads the quantized projections, per-row scales and remaining tensors directly from this checkpoint. To override only the DiT path, set `AVATAR_A2V_CHECKPOINT` to the merged file.
 
 本地推理和流式服务共用同一个主模型，启动时直接读取量化权重与缩放因子。若主模型单独存放，可用以下环境变量指定文件路径。
 
@@ -48,8 +48,8 @@ export AVATAR_A2V_CHECKPOINT="/path/to/avatar-fp8.safetensors"
 ## Cache a reference · 预处理参考素材
 
 ```bash
-python -m fmd_avatar.reference inputs/portrait.png outputs/reference.safetensors
-python -m fmd_avatar.infer --reference outputs/reference.safetensors \
+python -m ss_avatar.reference inputs/portrait.png outputs/reference.safetensors
+python -m ss_avatar.infer --reference outputs/reference.safetensors \
   --audio inputs/speech.wav --output outputs/cached.mp4
 ```
 

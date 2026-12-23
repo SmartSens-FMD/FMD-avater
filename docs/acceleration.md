@@ -36,7 +36,7 @@ export A2V_DECODER=tae
 
 ## W8A8 inference · 量化推理
 
-The merged checkpoint stores FP8 E4M3FN weights and one FP32 scale per output row. At inference time, the [Triton kernels](../fmd_avatar/acceleration/kernels.py) dynamically quantize each activation row. [FP8Linear](../fmd_avatar/acceleration/fp8.py) passes both scales to `torch._scaled_mm`.
+The merged checkpoint stores FP8 E4M3FN weights and one FP32 scale per output row. At inference time, the [Triton kernels](../ss_avatar/acceleration/kernels.py) dynamically quantize each activation row. [FP8Linear](../ss_avatar/acceleration/fp8.py) passes both scales to `torch._scaled_mm`.
 
 The 30 Transformer blocks contribute 300 projections. Eleven audio injectors contribute 44 more. The matrix multiply returns BF16, and the visual KV cache stays in BF16. Audio encoding and time conditioning use FP32. Triton kernels fuse normalization, modulation, activation quantization, gated residuals and cache rotation.
 

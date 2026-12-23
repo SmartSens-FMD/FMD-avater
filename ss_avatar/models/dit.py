@@ -1,4 +1,4 @@
-"""FMD-Avatar DiT with FP8 W8A8 projections, reset RoPE and shared CUDA Graph buffers."""
+"""SS-Avatar DiT with FP8 W8A8 projections, reset RoPE and shared CUDA Graph buffers."""
 
 from __future__ import annotations
 
@@ -14,9 +14,9 @@ from einops import rearrange
 from safetensors import safe_open
 from torch import nn
 
-from fmd_avatar.acceleration.attention import flash_attention, flash_backend, get_sageattn, self_attn_fn
-from fmd_avatar.acceleration.fp8 import DATA_SUFFIX, SCALE_SUFFIX, FP8Linear
-from fmd_avatar.acceleration.kernels import (
+from ss_avatar.acceleration.attention import flash_attention, flash_backend, get_sageattn, self_attn_fn
+from ss_avatar.acceleration.fp8 import DATA_SUFFIX, SCALE_SUFFIX, FP8Linear
+from ss_avatar.acceleration.kernels import (
     fused_rms_norm,
     gate_add,
     gelu_quant,
@@ -26,8 +26,8 @@ from fmd_avatar.acceleration.kernels import (
     rotate_raw_k,
     slide_inplace,
 )
-from fmd_avatar.acceleration.rope import PreparedRoPE, prepare_rope
-from fmd_avatar.schedule import BLOCK_LATENTS, HISTORY
+from ss_avatar.acceleration.rope import PreparedRoPE, prepare_rope
+from ss_avatar.schedule import BLOCK_LATENTS, HISTORY
 
 from .support import FP32AffineMixin, FP32RMSNorm, MotionEncoder_tc, NativeLayerNorm, rope_precompute
 
@@ -406,7 +406,7 @@ class AvatarFP8DiT(nn.Module):
                 or meta.get("reset_rope") is not True
             ):
                 raise ValueError(
-                    "Expected a merged FMD-Avatar FP8 checkpoint with six latent frames per block. "
+                    "Expected a merged SS-Avatar FP8 checkpoint with six latent frames per block. "
                     f"See docs/models.md: {path}"
                 )
             with torch.device("meta"):

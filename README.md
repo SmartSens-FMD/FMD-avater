@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="FMD-Avatar · Audio-Driven, Text-Controllable Real-Time Avatars on a Single Consumer GPU" width="100%">
+  <img src="assets/banner.svg" alt="SS-Avatar · Audio-Driven, Text-Controllable Real-Time Avatars on a Single Consumer GPU" width="100%">
 </p>
 
 <p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="README_zh-CN.md">简体中文</a></p>
@@ -9,7 +9,7 @@
   <a href="#quick-start"><img src="assets/nav-quick-start.svg" width="16" height="16" alt="" align="absmiddle">&nbsp;<strong>Quick Start</strong></a>
 </p>
 
-**FMD-Avatar** generates **audio-driven, text-controllable avatars in real time on a single consumer GPU** such as the GeForce RTX 5090. Built on Wan2.2 5B, it uses a photo or short clip to set the character. Speech drives lip sync, while text prompts guide expressions and gestures.
+**SS-Avatar** generates **audio-driven, text-controllable avatars in real time on a single consumer GPU** such as the GeForce RTX 5090. Built on Wan2.2 5B, it uses a photo or short clip to set the character. Speech drives lip sync, while text prompts guide expressions and gestures.
 
 <!-- SLOT:links | Project page, model weights, technical report -->
 
@@ -19,8 +19,8 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
-- **Coming soon** — We plan to open-source a version of FMD-Avatar that supports **real-time 720p inference on a single NVIDIA GeForce RTX 5090 GPU**.
-- **[2026-12-21]** **FMD-Avatar v0.1** is here! This release includes **two built-in character LoRAs**, provisionally named `***` and `###`. FMD-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
+- **Coming soon** — We plan to release a version of SS-Avatar that supports **real-time 720p inference on a single NVIDIA GeForce RTX 5090 GPU**.
+- **[2026-12-21]** **SS-Avatar v0.1** is here! This release includes **two built-in character LoRAs**, provisionally named `***` and `###`. SS-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
 ## Architecture
 
@@ -28,7 +28,7 @@
   <img src="assets/architecture.svg" width="100%" alt="A reference, motion prompt and speech condition the Wan2.2 5B DiT. A KV cache carries visual history. The decoder output and original speech form a video stream.">
 </p>
 
-The [DiT](fmd_avatar/models/dit.py) generates video in blocks and uses a sliding KV cache to carry visual context across blocks. The [streaming engine](fmd_avatar/engine.py) decodes completed blocks with our fine-tuned **TAEHV** decoder while the next block is being generated. It then combines the frames with the original speech.
+The [DiT](ss_avatar/models/dit.py) generates video in blocks and uses a sliding KV cache to carry visual context across blocks. The [streaming engine](ss_avatar/engine.py) decodes completed blocks with our fine-tuned **TAEHV** decoder while the next block is being generated. It then combines the frames with the original speech.
 
 ## Demos
 
@@ -59,7 +59,7 @@ Place the model files under `checkpoints/` in the repository root.
 <!-- SLOT:weights -->
 | Model | Path relative to `checkpoints/` | Download |
 |---|---|---|
-| **FMD-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
+| **SS-Avatar DiT · FP8** | `avatar-fp8.safetensors` | **Coming Soon** |
 | **TAEHV** · fine-tuned Wan2.2 Super decoder | `tae.pth` | **Coming Soon** |
 | **Wan2.2-TI2V-5B** · VAE + UMT5 | `Wan2.2-TI2V-5B/` | [Hugging Face](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
 | **Wav2Vec2** · XLSR-53 English | `wav2vec2-large-xlsr-53-english/` | [Hugging Face](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-english) |
@@ -78,8 +78,8 @@ Talking is the base mode. In the released weights, gestures such as waving come 
 Use Linux, Python 3.12 and an NVIDIA GPU with row-wise FP8 support. Building FlashAttention requires a CUDA toolkit and compiler compatible with PyTorch 2.8.0 + CUDA 12.8.
 
 ```bash
-git clone https://github.com/SmartSens-FMD/FMD-avater.git
-cd FMD-avater
+git clone https://github.com/SmartSens-FMD/SS-Avatar.git
+cd SS-Avatar
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -U pip setuptools wheel packaging ninja psutil
@@ -98,7 +98,7 @@ Prepare the [model files](#model) and supply your own inputs. The output matches
 ```bash
 source configs/rtx5090.sh
 export A2V_DECODER=tae
-python -m fmd_avatar.infer \
+python -m ss_avatar.infer \
   --reference inputs/portrait.png \
   --audio inputs/speech.wav \
   --prompt "The speaker waves hello with one hand while talking to the camera. Static camera." \
@@ -115,7 +115,7 @@ To vary gestures across blocks, replace `--prompt "..."` with `--motion presente
 source .venv/bin/activate
 source configs/rtx5090.sh
 export A2V_DECODER=tae
-python -m fmd_avatar.server --reference inputs/portrait.png
+python -m ss_avatar.server --reference inputs/portrait.png
 ```
 
 **Terminal 2 · Send audio from the repository root**
@@ -167,4 +167,8 @@ The [WebSocket client](docs/streaming.md) sends 100 ms audio packets at playback
 
 We thank the teams behind [Wan2.2](https://github.com/Wan-Video/Wan2.2), [Self Gradient Forcing (SGF)](https://github.com/zhuang2002/Self_Gradient_Forcing), [LightVAE](https://github.com/ModelTC/LightVAE), [wav2vec 2.0](https://arxiv.org/abs/2006.11477) and [TAEHV](https://github.com/madebyollin/taehv) for their research and open-source contributions.
 
-[Third-party notices](NOTICE.md)
+## License
+
+The original SS-Avatar code, model weights and documentation are licensed under [CC BY-NC-SA 4.0](LICENSE). You may share and adapt them for **noncommercial purposes**. When sharing, credit the authors, link to the license and indicate any changes. Share adaptations under the same or a compatible license.
+
+Third-party components retain their own licenses. See [third-party notices](NOTICE.md).

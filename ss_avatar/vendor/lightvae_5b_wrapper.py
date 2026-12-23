@@ -5,7 +5,7 @@ from typing import Optional
 import torch
 import torch.nn as nn
 
-from fmd_avatar.vendor.wan.vae2_2 import (
+from ss_avatar.vendor.wan.vae2_2 import (
     CausalConv3d,
     Decoder3d,
     Encoder3d,

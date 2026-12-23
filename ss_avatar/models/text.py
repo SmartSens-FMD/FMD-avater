@@ -2,9 +2,9 @@
 
 import torch
 
-from fmd_avatar.paths import MODELS_ROOT
-from fmd_avatar.vendor.wan.t5 import umt5_xxl
-from fmd_avatar.vendor.wan.tokenizers import HuggingfaceTokenizer
+from ss_avatar.paths import MODELS_ROOT
+from ss_avatar.vendor.wan.t5 import umt5_xxl
+from ss_avatar.vendor.wan.tokenizers import HuggingfaceTokenizer
 
 
 class TextEncoder(torch.nn.Module):
