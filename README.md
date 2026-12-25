@@ -19,8 +19,8 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
-- **Coming soon** — We’ll release a **real-time Q&A system** built on SS-Avatar. Ask questions by voice and the avatar will answer in real time with synchronized lip movements and expressions.
-- **Coming soon** — We plan to release a version of SS-Avatar that supports **real-time 720p inference on a single NVIDIA GeForce RTX 5090 GPU**.
+- **Coming soon** — We’re releasing a **real-time Q&A system** built on SS-Avatar. You’ll be able to ask questions by voice and hear the avatar respond with synchronized lip movements and expressions.
+- **On the roadmap** — We plan to release a version of SS-Avatar that supports **real-time 720p inference on a single NVIDIA GeForce RTX 5090 GPU**.
 - **[2026-12-21]** **SS-Avatar v0.1** is here! This release includes **two built-in character LoRAs**, provisionally named `***` and `###`. SS-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
 ## Architecture
@@ -36,15 +36,17 @@ The [DiT](ss_avatar/models/dit.py) generates video in blocks and uses a sliding 
 <table>
 <thead>
 <tr>
-<th width="33%" align="center">Long-Form Speech</th>
-<th width="33%" align="center">Motion Transitions</th>
-<th width="33%" align="center">Real-Time Q&amp;A</th>
+<th width="33%" align="center">Long-Form Speech<br><sub>5 min · Consistent identity</sub></th>
+<th width="33%" align="center">Motion Transitions<br><sub>1 min 23 sec · Text control</sub></th>
+<th width="33%" align="center">Real-Time Q&amp;A<br><sub>Coming soon · Motion preview</sub></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td width="33%" align="center" valign="middle">
-<img src="assets/demo-long-form.svg" width="100%" alt="Consistent identity throughout extended speech · Coming soon">
+
+https://github.com/user-attachments/assets/0173990c-11b1-4183-a98f-c155be2aa382
+
 </td>
 <td width="33%" align="center" valign="middle">
 
@@ -52,7 +54,9 @@ https://github.com/user-attachments/assets/0f7ec297-f13c-4229-ad14-02341cec7b23
 
 </td>
 <td width="33%" align="center" valign="middle">
-<img src="assets/demo-qa.svg" width="100%" alt="Live questions and spoken answers · Coming soon">
+
+https://github.com/user-attachments/assets/f388140f-8919-4c1b-a0d6-275fc623aafc
+
 </td>
 </tr>
 </tbody>
