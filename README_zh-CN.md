@@ -32,25 +32,9 @@
 
 ## 演示
 
-<table>
-<tr>
-<td align="center" width="33%">
-<!-- SLOT:stream -->
-<img src="assets/demo-stream.svg" width="100%" alt="自然说话 · 视频待发布">
-<!-- END:stream -->
-</td>
-<td align="center" width="33%">
-<!-- SLOT:subtle -->
-<img src="assets/demo-subtle.svg" width="100%" alt="点头回应 · 视频待发布">
-<!-- END:subtle -->
-</td>
-<td align="center" width="33%">
-<!-- SLOT:gesture -->
-<img src="assets/demo-gesture.svg" width="100%" alt="挥手问好 · 视频待发布">
-<!-- END:gesture -->
-</td>
-</tr>
-</table>
+https://github.com/user-attachments/assets/633e124c-85c5-4582-be3a-dba1e9036939
+
+<p align="center"><sub>文本控制表情与动作 · 1 分 23 秒 · 无声</sub></p>
 
 ## 模型路径
 

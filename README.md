@@ -32,25 +32,9 @@ The [DiT](ss_avatar/models/dit.py) generates video in blocks and uses a sliding 
 
 ## Demos
 
-<table>
-<tr>
-<td align="center" width="33%">
-<!-- SLOT:stream -->
-<img src="assets/demo-stream.svg" width="100%" alt="Natural speech · Video coming soon">
-<!-- END:stream -->
-</td>
-<td align="center" width="33%">
-<!-- SLOT:subtle -->
-<img src="assets/demo-subtle.svg" width="100%" alt="Nodding · Video coming soon">
-<!-- END:subtle -->
-</td>
-<td align="center" width="33%">
-<!-- SLOT:gesture -->
-<img src="assets/demo-gesture.svg" width="100%" alt="Waving hello · Video coming soon">
-<!-- END:gesture -->
-</td>
-</tr>
-</table>
+https://github.com/user-attachments/assets/633e124c-85c5-4582-be3a-dba1e9036939
+
+<p align="center"><sub>Text-controlled expressions and gestures · 1 min 23 sec · No audio</sub></p>
 
 ## Model
 
