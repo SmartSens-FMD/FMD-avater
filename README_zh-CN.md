@@ -38,7 +38,7 @@
 <tr>
 <th width="33%" align="center">长时说话<br><sub>5 分钟 · 形象稳定</sub></th>
 <th width="33%" align="center">连续动作切换<br><sub>1 分 23 秒 · 文本控制</sub></th>
-<th width="33%" align="center">实时互动问答<br><sub>即将发布 · 暂用动作演示</sub></th>
+<th width="33%" align="center">实时互动问答<br><sub>双向语音对话</sub></th>
 </tr>
 </thead>
 <tbody>
@@ -54,9 +54,7 @@ https://github.com/user-attachments/assets/0f7ec297-f13c-4229-ad14-02341cec7b23
 
 </td>
 <td width="33%" align="center" valign="middle">
-
-https://github.com/user-attachments/assets/f388140f-8919-4c1b-a0d6-275fc623aafc
-
+<img src="assets/demo-qa.svg" width="100%" alt="实时互动问答 · 即将发布">
 </td>
 </tr>
 </tbody>

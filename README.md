@@ -38,7 +38,7 @@ The [DiT](ss_avatar/models/dit.py) generates video in blocks and uses a sliding 
 <tr>
 <th width="33%" align="center">Long-Form Speech<br><sub>5 min · Consistent identity</sub></th>
 <th width="33%" align="center">Motion Transitions<br><sub>1 min 23 sec · Text control</sub></th>
-<th width="33%" align="center">Real-Time Q&amp;A<br><sub>Coming soon · Motion preview</sub></th>
+<th width="33%" align="center">Real-Time Q&amp;A<br><sub>Two-way voice chat</sub></th>
 </tr>
 </thead>
 <tbody>
@@ -54,9 +54,7 @@ https://github.com/user-attachments/assets/0f7ec297-f13c-4229-ad14-02341cec7b23
 
 </td>
 <td width="33%" align="center" valign="middle">
-
-https://github.com/user-attachments/assets/f388140f-8919-4c1b-a0d6-275fc623aafc
-
+<img src="assets/demo-qa.svg" width="100%" alt="Real-Time Q&amp;A · Coming Soon">
 </td>
 </tr>
 </tbody>
