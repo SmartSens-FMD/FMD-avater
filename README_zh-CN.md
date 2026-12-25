@@ -19,6 +19,7 @@
 - **[YYYY-MM-DD]** 更新摘要。[查看详情](URL)
 -->
 
+- **即将发布** — 我们将推出基于 SS-Avatar 的**实时互动问答系统**。你可以直接开口提问，数字人会实时作答，口型和表情随语音同步变化。
 - **近期计划** — 我们将发布新版 SS-Avatar，支持在**单张 NVIDIA GeForce RTX 5090** 上实现 **720p 实时推理**。
 - **[2026-12-21]** **SS-Avatar v0.1 正式发布！** 本版本内置**两个角色 LoRA**，暂名 `***` 和 `###`。在**单张消费级显卡 NVIDIA GeForce RTX 5090** 上即可实时生成 **640 × 960** 竖屏数字人视频。语音驱动口型，文本提示词控制表情和手势。支持[本地生成 MP4](#2-本地推理)，也可以[通过 WebSocket 流式推理](#3-流式推理)，边发送语音边接收视频。
 
@@ -32,9 +33,30 @@
 
 ## 演示
 
-https://github.com/user-attachments/assets/633e124c-85c5-4582-be3a-dba1e9036939
+<table>
+<thead>
+<tr>
+<th width="33%" align="center">长时说话 · 形象稳定</th>
+<th width="33%" align="center">连续动作切换</th>
+<th width="33%" align="center">实时互动问答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td width="33%" align="center" valign="middle">
+<img src="assets/demo-long-form.svg" width="100%" alt="长时间说话时保持人物形象稳定，视频即将发布">
+</td>
+<td width="33%" align="center" valign="middle">
 
-<p align="center"><sub>文本控制表情与动作 · 1 分 23 秒 · 无声</sub></p>
+https://github.com/user-attachments/assets/0f7ec297-f13c-4229-ad14-02341cec7b23
+
+</td>
+<td width="33%" align="center" valign="middle">
+<img src="assets/demo-qa.svg" width="100%" alt="实时互动问答，视频即将发布">
+</td>
+</tr>
+</tbody>
+</table>
 
 ## 模型路径
 

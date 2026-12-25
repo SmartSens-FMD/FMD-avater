@@ -19,6 +19,7 @@
 - **[YYYY-MM-DD]** Update summary. [Details](URL)
 -->
 
+- **Coming soon** — We’ll release a **real-time Q&A system** built on SS-Avatar. Ask questions by voice and the avatar will answer in real time with synchronized lip movements and expressions.
 - **Coming soon** — We plan to release a version of SS-Avatar that supports **real-time 720p inference on a single NVIDIA GeForce RTX 5090 GPU**.
 - **[2026-12-21]** **SS-Avatar v0.1** is here! This release includes **two built-in character LoRAs**, provisionally named `***` and `###`. SS-Avatar generates **640 × 960** portrait video in real time on **a single consumer GPU**, the NVIDIA GeForce RTX 5090. Speech drives lip sync, while text prompts guide expressions and gestures. You can [save an MP4 locally](#2-local-inference) or [stream video over WebSocket](#3-streaming-inference) as audio arrives.
 
@@ -32,9 +33,30 @@ The [DiT](ss_avatar/models/dit.py) generates video in blocks and uses a sliding 
 
 ## Demos
 
-https://github.com/user-attachments/assets/633e124c-85c5-4582-be3a-dba1e9036939
+<table>
+<thead>
+<tr>
+<th width="33%" align="center">Long-Form Speech</th>
+<th width="33%" align="center">Motion Transitions</th>
+<th width="33%" align="center">Real-Time Q&amp;A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td width="33%" align="center" valign="middle">
+<img src="assets/demo-long-form.svg" width="100%" alt="Consistent identity throughout extended speech · Coming soon">
+</td>
+<td width="33%" align="center" valign="middle">
 
-<p align="center"><sub>Text-controlled expressions and gestures · 1 min 23 sec · No audio</sub></p>
+https://github.com/user-attachments/assets/0f7ec297-f13c-4229-ad14-02341cec7b23
+
+</td>
+<td width="33%" align="center" valign="middle">
+<img src="assets/demo-qa.svg" width="100%" alt="Live questions and spoken answers · Coming soon">
+</td>
+</tr>
+</tbody>
+</table>
 
 ## Model
 
